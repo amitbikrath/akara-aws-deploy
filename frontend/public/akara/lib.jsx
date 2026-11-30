@@ -2,6 +2,23 @@
 
 const { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } = React;
 
+// ── Meta pixel, first (2026-12-01) ──────────────────────────────────────────
+// Starts here, before anything else asks for the network. It used to wait for
+// lib.js → ak-track.js → fbevents.js in a row, so a visitor who left early was
+// never counted (488 ad clicks, 47 page views, Nov 2026). Same bootstrap as
+// ak-track.js, which skips its own copy when window.fbq exists.
+if (typeof document !== "undefined" && !window.fbq){
+  const fbq = window.fbq = function(){ fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
+  if (!window._fbq) window._fbq = fbq;
+  fbq.push = fbq; fbq.loaded = true; fbq.version = "2.0"; fbq.queue = [];
+  window.fbq("set", "autoConfig", false, "2223955191883160");
+  window.fbq("init", "2223955191883160");
+  window.fbq("track", "PageView");
+  const px = document.createElement("script");
+  px.id = "ak-meta"; px.async = true; px.src = "https://connect.facebook.net/en_US/fbevents.js";
+  document.head.appendChild(px);
+}
+
 // ── Google Analytics 4 (2026-10-04) ─────────────────────────────────────────
 // Injected at runtime for the same reason as the CSS below: the live
 // prerendered index.html must not be patched (Next hydration crash).
@@ -705,7 +722,9 @@ function useLiveWallpapers(){
   return items;
 }
 
-if (typeof window !== "undefined"){ loadLiveWallpapers(); }
+// Shop pages show no wallpapers: do not fetch the whole catalog there. The components that
+// need it (useLiveWallpapers) ask for it themselves when the visitor opens the home site.
+if (typeof window !== "undefined" && !/^\/(shop|products)(\/|$)/.test(window.location.pathname)){ loadLiveWallpapers(); }
 
 Object.assign(window, { useScrollBus, useInView, useMagnetic, StaggerText, MagButton, SectionKicker,
   HERO, WALLPAPER_ITEMS, WP_SWATCHES, WP_STYLES, WP_DEITIES, SHOP_ITEMS, TRACKS, STORY_CHAPTERS,

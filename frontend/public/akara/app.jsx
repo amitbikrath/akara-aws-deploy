@@ -211,7 +211,9 @@ function AkBootVeil({ html }){
 // in the shell); mount once the components it defines exist.
 function _akStart(){
   const _akBoot = _akRootEl.querySelector(".ak-boot");
-  const _akBootHtml = _akBoot ? _akBoot.innerHTML : null;
+  // Shop pages come from ads: show the piece at once, no 1.5 s crossfade over it.
+  const _akShop = /^\/shop(\/|$)/.test(window.location.pathname);
+  const _akBootHtml = _akBoot && !_akShop ? _akBoot.innerHTML : null;
   let _akMount = _akRootEl;
   let _akRoot = ReactDOM.createRoot(_akMount);
   _akRoot.render(<React.Fragment><App/>{_akBootHtml && <AkBootVeil html={_akBootHtml}/>}</React.Fragment>);

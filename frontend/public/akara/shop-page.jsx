@@ -291,10 +291,7 @@ function splitTitle(title){
 // ───────────────────────── Storefront: products ─────────────────────────
 // One store's products, a page at a time. Shopify gives at most 100 per call, so the
 // caller follows pageInfo until the last page: a single call once hid the 31 oldest.
-const PRODUCTS_QUERY = `query($q: String, $after: String){
-  products(first: 100, sortKey: CREATED_AT, reverse: true, query: $q, after: $after) {
-    pageInfo { hasNextPage endCursor }
-    nodes {
+const PRODUCT_FIELDS = `
       id handle title productType tags availableForSale descriptionHtml createdAt
       featuredImage { url altText }
       images(first: 20) { nodes { url altText } }
@@ -312,10 +309,45 @@ const PRODUCTS_QUERY = `query($q: String, $after: String){
           image { url }
           selectedOptions { name value }
         }
-      }
+      }`;
+const PRODUCTS_QUERY = `query($q: String, $after: String){
+  products(first: 100, sortKey: CREATED_AT, reverse: true, query: $q, after: $after) {
+    pageInfo { hasNextPage endCursor }
+    nodes {${PRODUCT_FIELDS}
     }
   }
 }`;
+const ONE_PRODUCT_QUERY = `query($h: String!){ product(handle: $h) {${PRODUCT_FIELDS}
+  } }`;
+
+// A shop picture at the size it is drawn. Shopify resizes by ?width=; the plain URL is the
+// key for colour pickers and the gallery, so this is used on the <img> only.
+function imgAt(url, w){
+  if(typeof url!=="string" || !/^https:\/\/cdn\.shopify\.com\//.test(url) || /[?&]width=/.test(url)) return url;
+  return url + (url.includes("?") ? "&" : "?") + "width=" + w;
+}
+
+// The piece in the address bar (an ad or a shared link) is asked for the moment this file
+// runs, by itself, so it shows before the rest of the store has loaded.
+const LANDED = (()=>{
+  try{
+    const m = /^\/(?:shop|products)\/([^\/?#]+)\/?$/.exec(window.location.pathname);
+    if(!m) return null;
+    const handle = decodeURIComponent(m[1]), region = AKARA_REGION.code;
+    return { handle, region, node: shopifyStorefront(ONE_PRODUCT_QUERY, { h: handle }).then(d=>(d && d.product) || null).catch(()=>null) };
+  }catch(e){ return null; }
+})();
+// One product as the shop shows it, or null. Only for the page and market the visitor landed on.
+function useLandedProduct(handle, region){
+  const [p, setP] = spS(null);
+  spE(()=>{
+    if(!LANDED || LANDED.handle!==handle || LANDED.region!==region) return;
+    let on = true;
+    LANDED.node.then(n=>{ if(on && n && storeOf(n.tags)===region) setP(mapProduct(n)); });
+    return ()=>{ on = false; };
+  },[handle, region]);
+  return p && p.handle===handle ? p : null;
+}
 
 // Shopify's plain `description` glues paragraphs together. Keep the breaks.
 function htmlToText(html){
@@ -422,6 +454,7 @@ async function fetchStoreProducts(region){
   const q = region==="US" ? "tag:US" : "-tag:US";
   const nodes = [];
   let after = null;
+  if(LANDED) await LANDED.node;   // the piece on screen goes first on a slow line
   for(let page=0; page<20; page++){
     const d = await shopifyStorefront(PRODUCTS_QUERY, { q, after });
     nodes.push(...(d.products.nodes||[]));
@@ -650,7 +683,7 @@ function ShopPageInner({ onClose, initialAisle }){
 
   const addVariant = async (variantId)=>{
     try{
-      const prod = store.products.find(p=>(p.variants||[]).some(v=>v.id===variantId));
+      const prod = [...store.products, landed].find(p=>p && (p.variants||[]).some(v=>v.id===variantId));
       const vr = prod && prod.variants.find(v=>v.id===variantId);
       if(prod && window.akTrack) window.akTrack("add_to_cart", { currency:"INR", value:(vr && vr.price) || prod.price,
         items:[{ item_id:prod.handle, item_name:prod.title, item_variant:vr && vr.title, price:(vr && vr.price) || prod.price, quantity:1 }] });
@@ -659,7 +692,8 @@ function ShopPageInner({ onClose, initialAisle }){
   };
   const cartCount = cart ? cart.count : 0;
 
-  const current = handle ? store.products.find(p=>p.handle===handle) : null;
+  const landed = useLandedProduct(handle, region);
+  const current = handle ? (store.products.find(p=>p.handle===handle) || (store.status==="ok" ? null : landed)) : null;
   // A /shop/{handle} link from the other store (a US visitor opening an India piece, or the reverse): ask the
   // other market for it and, if it is there, move to that store and stay on the same piece.
   const [crossCheck, setCrossCheck] = spS(null);
@@ -1312,7 +1346,7 @@ function ProductCard({ p, cat, idx, layout="strip", now, onPeek }){
         <Gallery images={p.images.length ? p.images : (p.image ? [p.image] : [])} alt={p.name} hover={hover}
           objectPosition={layout==="lead" ? "center top" : "center"} arrows="never" dots={!CAN_HOVER}/>
         {second && swapSeen && (
-          <img className="card-swap" src={second} alt="" aria-hidden draggable={false} style={{
+          <img className="card-swap" loading="lazy" src={imgAt(second, 720)} alt="" aria-hidden draggable={false} style={{
             position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover", objectPosition: layout==="lead" ? "center top" : "center",
             opacity: hover ? 1 : 0, transition:"opacity .3s ease", pointerEvents:"none",
           }}/>
@@ -1663,7 +1697,7 @@ function Gallery({ images, alt, hover=false, objectPosition="center", arrows="ho
         {images.map((u,i)=>(
           <div key={(typeof u==="object" ? u.video : u)+i} style={{ flex:"0 0 100%", height:"100%", scrollSnapAlign:"start", position:"relative", overflow:"hidden" }}>
             {typeof u==="object" ? <GalleryVideo v={u} active={i===idx} fit={fit}/> :
-            <img src={u} alt={i===0 ? alt : ""} loading={eager && i<2 ? "eager" : "lazy"} draggable={false} style={{
+            <img loading={eager && i===0 ? "eager" : "lazy"} fetchpriority={eager && i===0 ? "high" : undefined} src={imgAt(u, eager ? 1200 : 720)} alt={i===0 ? alt : ""} draggable={false} style={{
               position:"absolute", inset:0, width:"100%", height:"100%", objectFit:fit, objectPosition,
               transform: hover ? "scale(1.04)" : "scale(1)", transition:"transform 1.1s var(--ease-out)",
             }}/>}
@@ -1690,8 +1724,8 @@ function Gallery({ images, alt, hover=false, objectPosition="center", arrows="ho
 
 // ───────────────────────── ProductPage (/shop/{handle}) ─────────────────────────
 function ProductPage({ p, status, products, now, busy, onAdd, onOpen, onBack, onRetry }){
-  if(status==="dhyana") return <main className="shop-main" style={{ maxWidth:1500, margin:"0 auto", padding:"48px 40px 120px" }}><DhyanaState onRetry={onRetry}/></main>;
-  if(status==="loading" || (!p && status!=="ok")) return (
+  if(!p && status==="dhyana") return <main className="shop-main" style={{ maxWidth:1500, margin:"0 auto", padding:"48px 40px 120px" }}><DhyanaState onRetry={onRetry}/></main>;
+  if(!p && status!=="ok") return (
     <div style={{ padding:"140px 40px", textAlign:"center", color:"rgba(26,16,8,.5)" }}>
       <div className="display" style={{ fontSize:32, fontStyle:"italic", marginBottom:10 }}>Unfolding the piece…</div>
     </div>
@@ -1827,7 +1861,7 @@ function ProductView({ p, products, now, busy, onAdd, onOpen, onBack }){
                   width:72, height:88, padding:0, borderRadius:8, overflow:"hidden", cursor:"pointer", background:"#ece4d4",
                   border:`2px solid ${i===idx ? "#1a1008" : "rgba(138,105,50,.25)"}`, transition:"border-color .35s", position:"relative",
                 }}>
-                  {(vid ? u.poster : u) && <img src={vid ? u.poster : u} alt="" loading="lazy" draggable={false} style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}/>}
+                  {(vid ? u.poster : u) && <img src={imgAt(vid ? u.poster : u, 240)} alt="" loading="lazy" draggable={false} style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}/>}
                   {vid && <span aria-hidden="true" style={{ position:"absolute", inset:0, display:"grid", placeItems:"center", color:"#f5efe4", fontSize:18, textShadow:"0 1px 6px rgba(0,0,0,.7)", background:"rgba(12,10,8,.18)" }}>▶</span>}
                 </button>
                 );
@@ -2040,7 +2074,7 @@ function CartDrawer({ open, cart, busy, error, onUpdate, onRemove, onClose, upse
               padding:"14px 0", borderBottom:"1px solid rgba(138,105,50,.12)",
             }}>
               <div style={{ width:56, height:70, borderRadius:6, overflow:"hidden", background:"#ece4d4" }}>
-                {ci.image && <img src={ci.image} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }}/>}
+                {ci.image && <img src={imgAt(ci.image, 240)} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }}/>}
               </div>
               <div>
                 <div style={{ fontFamily:"var(--display,serif)", fontSize:16, fontStyle:"italic", color:"#1a1008" }}>{ci.name}</div>
@@ -2077,7 +2111,7 @@ function CartDrawer({ open, cart, busy, error, onUpdate, onRemove, onClose, upse
                     padding:0, border:"none", background:"transparent", cursor:"pointer", textAlign:"left",
                   }}>
                     <div style={{ aspectRatio:"4/5", borderRadius:6, overflow:"hidden", background:"#ece4d4", marginBottom:6 }}>
-                      {u.image && <img src={u.image} alt={u.name} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}/>}
+                      {u.image && <img src={imgAt(u.image, 480)} alt={u.name} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}/>}
                     </div>
                     <div className="display" style={{ fontSize:13, fontStyle:"italic", color:"#1a1008", lineHeight:1.2 }}>{u.name}</div>
                     <div className="mono" style={{ fontSize:8, letterSpacing:".18em", color:"rgba(26,16,8,.5)", textTransform:"uppercase", marginTop:2, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{u.meta}</div>
