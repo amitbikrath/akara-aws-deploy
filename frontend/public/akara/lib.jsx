@@ -296,6 +296,7 @@ const TRACKS = [
   _akTrack("padmahaste-padmalakshmi", { title:"Padmahaste Padmalakṣmī",       invokes:"Lakshmi",  mood:"Abundance",   occasion:"Friday · Aarti",      element:"Water", durSec:380 }),
   _akTrack("shantakaram",             { title:"Śāntākāraṃ Bhujagaśayanam",    invokes:"Vishnu",   mood:"Grace",       occasion:"Ekadashi · Night",    element:"Space", durSec:207 }),
   _akTrack("argala",                  { title:"Argalā Stotram",               invokes:"Durga",    mood:"Reverence",   occasion:"Navaratri",           element:"Fire",  durSec:196 }),
+  _akTrack("ramzat-garbo",            { title:"Ramzat Garbo Ramzat",          invokes:"Durga · Ambā", mood:"Jubilation", occasion:"Navaratri · Garba night", element:"Fire", durSec:218 }),
   _akTrack("krishna-rain-song",       { title:"Krishna Rain Song",            invokes:"Krishna",  mood:"Poetry",      occasion:"Monsoon · Afternoon", element:"Water", durSec:91 }),
 ];
 
