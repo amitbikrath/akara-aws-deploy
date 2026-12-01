@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import fs from 'fs';
 import path from 'path';
-import './globals.css';
 
 // The real akara.studio UI is the React bundle at public/akara/*.jsx, compiled
 // to public/akara/js/*.js by scripts/build-jsx.mjs (no Babel in the browser).
@@ -42,6 +41,50 @@ const BOOT_RESCUE = fs.readFileSync(
   'utf8'
 );
 
+// The old globals.css (Tailwind reset) as compiled text. It was a separate file
+// that held the first paint; inlined ahead of siteCss it costs no request and
+// keeps the same cascade order.
+const baseCss = fs.readFileSync(
+  path.join(process.cwd(), 'src/app/shell-base.css'),
+  'utf8'
+);
+
+const FONTS =
+  'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap';
+
+// early.js needs the store address and the exact product query. Read them out
+// of the app's own files; a build that cannot find one must stop.
+function earlyScript(): string {
+  const read = (f: string) => fs.readFileSync(path.join(process.cwd(), 'public/akara', f), 'utf8');
+  const find = (src: string, re: RegExp, what: string) => {
+    const m = src.match(re);
+    if (!m) throw new Error('early.js: cannot find ' + what);
+    return m[1];
+  };
+  const lib = read('lib.jsx');
+  const shop = read('shop-page.jsx');
+  const store = find(lib, /const AKARA_SHOPIFY = \{([\s\S]*?)\};/, 'AKARA_SHOPIFY');
+  const str = (k: string) => find(store, new RegExp(k + ':\\s*"([^"]+)"'), k);
+  const fields = find(shop, /const PRODUCT_FIELDS = `([\s\S]*?)`;/, 'PRODUCT_FIELDS');
+  const one = find(shop, /const ONE_PRODUCT_QUERY = `([\s\S]*?)`;/, 'ONE_PRODUCT_QUERY')
+    .replace('${PRODUCT_FIELDS}', fields);
+  // Same text as akInContext() in lib.jsx.
+  const i = one.indexOf('{');
+  const query = one.slice(0, i) + ' @inContext(country: IN) ' + one.slice(i);
+  const data = {
+    pixel: find(lib, /fbq\("init", "(\d+)"\)/, 'pixel id'),
+    url: `https://${str('domain')}/api/${str('version')}/graphql.json`,
+    token: str('token'),
+    query,
+    fonts: FONTS,
+  };
+  return fs
+    .readFileSync(path.join(process.cwd(), 'src/app/early.js'), 'utf8')
+    .replace(/^(\/\/.*\n)+/, '')
+    .replace('__EARLY__', () => JSON.stringify(data).replace(/</g, '\\u003c'));
+}
+const EARLY = earlyScript();
+
 // Read by auth.jsx and lib.jsx. Copied from the live prerender (2026-07-04).
 const AUTH_CONFIG =
   'window.__AKARA_API_BASE = "";window.__AKARA_AUTH = {"hostedUI":"https://auth.akara.studio","clientId":"tdvllhi43hnfi1ibn21an410d","redirectUri":"https://www.akara.studio/auth/callback","logoutUri":"https://www.akara.studio/","scope":"openid email profile"};';
@@ -69,12 +112,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: EARLY }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap"
-          rel="stylesheet"
-        />
+        <style dangerouslySetInnerHTML={{ __html: baseCss }} />
         <style dangerouslySetInnerHTML={{ __html: siteCss }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT_RESCUE }} />
         <script dangerouslySetInnerHTML={{ __html: AUTH_CONFIG }} />
@@ -84,7 +125,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="grain" />
         <script src="/akara/vendor/react-18.3.1.production.min.js" />
         <script src="/akara/vendor/react-dom-18.3.1.production.min.js" />
-        <script src="/akara/vendor/astronomy-engine-2.1.19.min.js" />
         {AKARA_SCRIPTS.map(src => (
           <script key={src} src={src} />
         ))}

@@ -728,4 +728,4 @@ if (typeof window !== "undefined" && !/^\/(shop|products)(\/|$)/.test(window.loc
 
 Object.assign(window, { useScrollBus, useInView, useMagnetic, StaggerText, MagButton, SectionKicker,
   HERO, WALLPAPER_ITEMS, WP_SWATCHES, WP_STYLES, WP_DEITIES, SHOP_ITEMS, TRACKS, STORY_CHAPTERS,
-  useLiveWallpapers, loadLiveWallpapers, mapApiWallpaper, AKARA_SHOPIFY, shopifyStorefront, AKARA_JUDGEME, AKARA_REGION, akSetRegion });
+  useLiveWallpapers, loadLiveWallpapers, mapApiWallpaper, AKARA_SHOPIFY, shopifyStorefront, akInContext, AKARA_JUDGEME, AKARA_REGION, akSetRegion });

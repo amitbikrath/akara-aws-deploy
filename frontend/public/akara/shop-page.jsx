@@ -334,7 +334,11 @@ const LANDED = (()=>{
     const m = /^\/(?:shop|products)\/([^\/?#]+)\/?$/.exec(window.location.pathname);
     if(!m) return null;
     const handle = decodeURIComponent(m[1]), region = AKARA_REGION.code;
-    return { handle, region, node: shopifyStorefront(ONE_PRODUCT_QUERY, { h: handle }).then(d=>(d && d.product) || null).catch(()=>null) };
+    const ask = ()=>shopifyStorefront(ONE_PRODUCT_QUERY, { h: handle }).then(d=>(d && d.product) || null).catch(()=>null);
+    // The shell (src/app/early.js) already asked. Use its answer if it asked the same question.
+    const e = window.__akLanded;
+    const same = e && e.handle===handle && e.query===akInContext(ONE_PRODUCT_QUERY, region);
+    return { handle, region, node: same ? e.node.catch(ask) : ask() };
   }catch(e){ return null; }
 })();
 // One product as the shop shows it, or null. Only for the page and market the visitor landed on.
@@ -599,8 +603,12 @@ function ShopPageInner({ onClose, initialAisle }){
   });
   const setSort = (sort)=> setFilters(f=>({ ...f, sort }));
   const clearFilters = ()=> setFilters(f=>({ ...f, deity:[], type:[], color:[], aisle:null }));
+  // The landing address stays as it came (ad tags and all) until the shopper changes a filter:
+  // the Meta pixel counts every address change as one more PageView.
+  const firstFilters = spR(filters);
   spE(()=>{
     filtersRef.current = filters;
+    if(firstFilters.current===filters) return;
     if(!/^\/shop\/?$/.test(window.location.pathname)) return;
     const q = paramsFromFilters(filters);
     if(window.location.search !== q) history.replaceState(history.state, "", "/shop" + q);
@@ -614,7 +622,8 @@ function ShopPageInner({ onClose, initialAisle }){
   // Market: India or United States. See AKARA_REGION in lib.jsx.
   const [region, setRegionState] = spS(()=>AKARA_REGION.code);
   const changeRegion = spC((code, persist=true)=>{ akSetRegion(code, persist); setHandle(null); setRegionState(AKARA_REGION.code);
-    if(!/^\/shop\/?$/.test(window.location.pathname)) history.replaceState(history.state, "", "/shop"); },[]);
+    // A ?region= left in the address would undo this choice on the next reload.
+    if(!/^\/shop\/?$/.test(window.location.pathname) || /[?&]region=/.test(window.location.search)) history.replaceState(history.state, "", "/shop" + (persist ? paramsFromFilters(filtersRef.current||{}) : "")); },[]);
   MONEY.usd = region==="US"; MONEY.rate = AKARA_REGION.usdRate;
   const [askRegion, setAskRegion] = spS(()=>AKARA_REGION.suggest === "US" && AKARA_REGION.code === "IN");
   const store = useStorefrontProducts(region, ()=>changeRegion("IN", false));
