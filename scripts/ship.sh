@@ -82,6 +82,14 @@ for key in "${keys[@]}"; do
       akara/vendor/*.js) ctype="text/javascript; charset=utf-8"; cache="public, max-age=31536000, immutable" ;;
       *.js) ctype="text/javascript; charset=utf-8"; cache="public, max-age=300" ;;
       *.json|*.xml) ctype=$([ "${key##*.}" = json ] && echo application/json || echo application/xml); cache="no-cache" ;;
+      *.css) ctype="text/css; charset=utf-8"; cache="public, max-age=300" ;;
+      *.webp) ctype="image/webp"; cache="public, max-age=300" ;;
+      *.jpg|*.jpeg) ctype="image/jpeg"; cache="public, max-age=300" ;;
+      *.png) ctype="image/png"; cache="public, max-age=300" ;;
+      *.svg) ctype="image/svg+xml"; cache="public, max-age=300" ;;
+      *.woff2) ctype="font/woff2"; cache="public, max-age=300" ;;
+      *.mp3) ctype="audio/mpeg"; cache="public, max-age=300" ;;
+      *.mp4) ctype="video/mp4"; cache="public, max-age=300" ;;
       *) ctype="binary/octet-stream"; cache="public, max-age=300" ;;
     esac
   else

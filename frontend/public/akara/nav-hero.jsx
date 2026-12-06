@@ -164,10 +164,111 @@ function NavAuthButton(){
   );
 }
 
+// ── Artifacts shelf ──────────────────────────────────────────────────────
+// Small one-off works. Add a new artifact HERE ONLY: the first entry is the
+// lead (big, with art); the rest list down the narrow column.
+// href → its own page. hash → an overlay inside the home app (The Edition).
+const AK_ARTIFACTS = [
+  { id:"rudrashtakam", title:"Rudrāṣṭakam", dev:"रुद्राष्टकम्", kick:"Stotra · 16 leaves",
+    dek:"Eight verses a guru sang to save his student. Read them as a scroll: meaning, story and use.",
+    href:"/rudrashtakam", img:"/akara/rudrashtakam/art/cf8e8e.webp", date:"Dec 2026" },
+  { id:"edition", title:"The Edition", dev:"वार्ता", kick:"Broadsheet",
+    dek:"Our posts from X and Instagram, set as a newspaper.", hash:"socials-page" },
+  { id:"ganpati", title:"Gaṇapati", dev:"गणपति", kick:"Online pūjā",
+    dek:"Ring the bell, offer a modak, hear his songs. Made for Gaṇeśa Caturthī.",
+    href:"/ganpati", date:"Sep 2026" },
+];
+
+function openArtifact(a){
+  if(window.akTrack) window.akTrack("artifact_open", { item_id:a.id });
+  if(a.href){ window.location.href = a.href; return; }
+  if(a.hash){ window.location.hash = "#" + a.hash; }
+}
+
+function ArtifactsShelf({ onClose }){
+  const [shown, setShown] = nhS(false);
+  const [closing, setClosing] = nhS(false);
+  const ref = nhR(null);
+  const close = ()=>{ if(closing) return; setClosing(true); setShown(false); setTimeout(onClose, 900); };
+  nhE(()=>{
+    const r = setTimeout(()=>setShown(true), 30);
+    const onKey = (e)=>{ if(e.key === "Escape") close(); };
+    const onDown = (e)=>{ if(ref.current && !ref.current.contains(e.target) && !e.target.closest("[data-artifacts-btn]")) close(); };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return ()=>{ clearTimeout(r); window.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
+  }, []);
+  const [lead, ...rest] = AK_ARTIFACTS;
+  const pick = (a)=>{ close(); setTimeout(()=>openArtifact(a), a.hash ? 300 : 0); };
+  const st = (i)=>({
+    opacity: shown ? 1 : 0,
+    transform: shown ? "none" : "translateY(12px)",
+    transition: `opacity 1s var(--ease) ${shown ? 160 + i*110 : 0}ms, transform 1.2s var(--ease) ${shown ? 160 + i*110 : 0}ms`,
+  });
+  return (
+    <div ref={ref} className="ak-shelf" role="dialog" aria-label="Artifacts" style={{
+      position:"fixed", top:76, left:"50%", zIndex:45, width:"min(880px, calc(100vw - 32px))",
+      transform: shown ? "translate(-50%,0)" : "translate(-50%,-10px)", opacity: shown ? 1 : 0,
+      transition:"opacity .9s var(--ease), transform 1.1s var(--ease)",
+      background:"rgba(10,9,7,.92)", backdropFilter:"blur(24px) saturate(140%)", WebkitBackdropFilter:"blur(24px) saturate(140%)",
+      border:"1px solid rgba(200,161,90,.28)", boxShadow:"0 30px 80px -20px rgba(0,0,0,.8)", color:"#ece3cf",
+    }}>
+      <div style={{ ...st(0), display:"flex", justifyContent:"space-between", alignItems:"baseline", padding:"16px 24px 12px", borderBottom:"1px solid rgba(200,161,90,.22)" }}>
+        <span className="display" style={{ fontSize:26, fontStyle:"italic" }}>Artifacts</span>
+        <span className="mono" style={{ fontSize:10, letterSpacing:".24em", textTransform:"uppercase", color:"var(--ice-muted)" }}>Small works from the studio · Pune</span>
+      </div>
+      <div className="ak-shelf-grid" style={{ display:"grid", gridTemplateColumns:"1.55fr 1fr" }}>
+        <button onClick={()=>pick(lead)} className="ak-shelf-lead" style={{ all:"unset", ...st(1), cursor:"pointer", display:"grid", gridTemplateColumns:"38% 1fr", borderRight:"1px solid rgba(200,161,90,.22)", minHeight:250 }}>
+          <div style={{ background:`#15130f url(${lead.img}) 50% 40%/cover no-repeat` }}/>
+          <div style={{ padding:"22px 24px 22px", display:"flex", flexDirection:"column" }}>
+            <span className="mono" style={{ fontSize:10, letterSpacing:".22em", textTransform:"uppercase", color:"var(--gold)" }}>New · {lead.kick}</span>
+            <span style={{ fontFamily:"'Tiro Devanagari Sanskrit', serif", fontSize:38, lineHeight:1.15, marginTop:14 }}>{lead.dev}</span>
+            <span className="display" style={{ fontSize:30, fontStyle:"italic", color:"var(--gold)", lineHeight:1 }}>{lead.title}</span>
+            <span style={{ fontFamily:"'Instrument Serif', serif", fontStyle:"italic", fontSize:18, lineHeight:1.35, opacity:.85, marginTop:12 }}>{lead.dek}</span>
+            <span className="mono" style={{ marginTop:"auto", paddingTop:16, fontSize:10, letterSpacing:".22em", textTransform:"uppercase", color:"var(--gold)" }}>Open →</span>
+          </div>
+        </button>
+        <div style={{ display:"flex", flexDirection:"column" }}>
+          {rest.map((a,i)=>(
+            <button key={a.id} onClick={()=>pick(a)} className="ak-shelf-item" style={{ all:"unset", ...st(2+i), cursor:"pointer", padding:"18px 22px", borderTop: i ? "1px solid rgba(200,161,90,.16)" : "none", display:"flex", flexDirection:"column", gap:6 }}>
+              <span className="mono" style={{ fontSize:10, letterSpacing:".22em", textTransform:"uppercase", color:"var(--ice-muted)" }}>{a.kick}</span>
+              <span style={{ display:"flex", alignItems:"baseline", gap:10 }}>
+                <span className="display" style={{ fontSize:25, fontStyle:"italic" }}>{a.title}</span>
+                <span style={{ fontFamily:"'Tiro Devanagari Sanskrit', serif", fontSize:16, color:"var(--gold)", opacity:.8 }}>{a.dev}</span>
+              </span>
+              <span style={{ fontSize:13, lineHeight:1.5, opacity:.72 }}>{a.dek}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <style>{`
+        .ak-shelf .ak-shelf-lead, .ak-shelf .ak-shelf-item{ transition-property: opacity, transform, background !important; }
+        .ak-shelf .ak-shelf-lead:hover, .ak-shelf .ak-shelf-item:hover{ background: rgba(200,161,90,.07) !important; }
+        .ak-shelf button:focus-visible{ outline:1px solid var(--gold) !important; outline-offset:-4px !important; }
+        @media (max-width:720px){ .ak-shelf-grid{ grid-template-columns:1fr !important; } .ak-shelf-lead{ border-right:none !important; border-bottom:1px solid rgba(200,161,90,.22); } }
+        @media (prefers-reduced-motion: reduce){ .ak-shelf, .ak-shelf *{ transition-duration:.01s !important; transition-delay:0s !important; transform:none !important; } }
+      `}</style>
+    </div>
+  );
+}
+
 function TopNav(){
   const [y, setY] = nhS(0);
   useScrollBus((sy)=>setY(sy));
   const scrolled = y > 60;
+  // #artifacts (e.g. from /rudrashtakam's "More artifacts") opens the shelf.
+  const [shelfOpen, setShelfOpen] = nhS(()=>window.location.hash === "#artifacts");
+  nhE(()=>{
+    const onHash = ()=>{ if(window.location.hash === "#artifacts") setShelfOpen(true); };
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    window.__openArtifacts = ()=>setShelfOpen(true);
+    return ()=>{ window.removeEventListener("hashchange", onHash); delete window.__openArtifacts; };
+  }, []);
+  const closeShelf = ()=>{
+    setShelfOpen(false);
+    if(window.location.hash === "#artifacts") history.replaceState(null, "", window.location.pathname + window.location.search);
+  };
   const items = [
     { id:"wallpapers",    label:"Wallpapers" },
     // Darśana is its own page (/darshan): browse by deity, bhava and colour.
@@ -175,12 +276,12 @@ function TopNav(){
     { id:"shop",          label:"Shop" },
     { id:"music",          label:"Music" },
     { id:"story",          label:"Our Story" },
-    // The Edition opens as a fullscreen broadsheet overlay (SocialsPage).
-    // It's mounted off-tree so we can't scrollIntoView — instead we set the
-    // hash, and app.jsx's hashchange listener flips socialsOpen to true.
-    { id:"socials-page",   label:"The Edition", hash:true },
+    // Artifacts opens a shelf (AK_ARTIFACTS above): The Edition overlay,
+    // /ganpati, /rudrashtakam and whatever comes next.
+    { id:"artifacts",      label:"Artifacts", shelf:true },
   ];
   const go = (item)=>{
+    if (item.shelf) { shelfOpen ? closeShelf() : setShelfOpen(true); return; }
     if (item.href) { window.location.href = item.href; return; }
     if (item.hash) {
       window.location.hash = "#" + item.id;
@@ -189,6 +290,7 @@ function TopNav(){
     document.getElementById(item.id)?.scrollIntoView({ behavior:"smooth", block:"start" });
   };
   return (
+    <>
     <nav className="site-nav" style={{
       position:"fixed", top:0, left:0, right:0, zIndex:40,
       padding: scrolled ? "14px 40px" : "22px 40px",
@@ -209,7 +311,7 @@ function TopNav(){
       </a>
       <div className="nav-links" style={{ display:"flex", gap:36, justifyContent:"center" }}>
         {items.map((it,i)=>(
-          <button key={it.id} onClick={()=>go(it)} className="link-u" style={{
+          <button key={it.id} onClick={()=>go(it)} className="link-u" data-artifacts-btn={it.shelf ? "" : undefined} aria-expanded={it.shelf ? shelfOpen : undefined} style={{
             background:"none", border:"none", color:"#fff",
             fontSize:13, letterSpacing:".05em", fontFamily:"inherit", padding:"4px 0",
           }}>
@@ -223,6 +325,8 @@ function TopNav(){
         <NavAuthButton/>
       </div>
     </nav>
+    {shelfOpen && <ArtifactsShelf onClose={closeShelf}/>}
+    </>
   );
 }
 

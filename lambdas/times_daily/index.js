@@ -269,6 +269,7 @@ async function run(opts = {}) {
     { loc: `${SITE}/ganpati`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${SITE}/vishwaroopa`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${SITE}/anantashayana`, changefreq: 'weekly', priority: '0.8' },
+    { loc: `${SITE}/rudrashtakam`, changefreq: 'monthly', priority: '0.8' },
     ...feed.map((a) => ({ loc: `${SITE}/times/${a.slug}`, lastmod: a.datePublished, changefreq: 'monthly', priority: '0.7' })),
   ]);
   const robots = render.robotsTxt(SITE);
