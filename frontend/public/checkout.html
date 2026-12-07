@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AKARA — Taking you to checkout</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d0b09;color:#efe6d2;font-family:Georgia,'Times New Roman',serif}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+  h1{font-weight:400;font-size:22px;letter-spacing:.08em;color:#d6b56d;margin:0 0 10px}
+  p{font-style:italic;opacity:.8;margin:0 0 18px}
+  a{color:#d6b56d}
+</style>
+</head>
+<body>
+<main>
+  <h1>AKARA</h1>
+  <p id="msg">Preparing your cart…</p>
+  <a id="go" href="https://www.akara.studio/shop?region=us" hidden>Continue</a>
+</main>
+<script>
+/* Meta Shops checkout URL (catalog "AKARA US — Printify", id 2242392293379523).
+   Meta sends ?products=<content_id>:<qty>,...&coupon=...&fbclid&cart_origin&utm_*.
+   Content id = "US-<Shopify variant id>". We rebuild the cart as a Shopify cart
+   permalink (which starts a fresh cart) and forward every other parameter. */
+(function () {
+  var STORE = "https://srfvqf-tj.myshopify.com";
+  var q = new URLSearchParams(location.search);   // decodes %3A and %2C
+  var lines = [];
+  (q.get("products") || "").split(",").forEach(function (pair) {
+    var m = /^(?:US-)?(\d{6,20}):(\d{1,3})$/.exec(pair.trim());
+    if (m && +m[2] > 0) lines.push(m[1] + ":" + m[2]);
+  });
+  var msg = document.getElementById("msg"), go = document.getElementById("go");
+  if (!lines.length) {
+    msg.textContent = "We could not read this cart. Please pick your print again in our shop.";
+    go.hidden = false;
+    return;
+  }
+  var out = new URLSearchParams();
+  q.forEach(function (v, k) { if (k !== "products" && k !== "coupon") out.append(k, v); });
+  var coupon = q.get("coupon");
+  if (coupon) out.set("discount", coupon);         // Shopify applies it at checkout
+  var url = STORE + "/cart/" + lines.join(",") + (out.toString() ? "?" + out.toString() : "");
+  go.href = url; go.hidden = false;
+  msg.textContent = "Taking you to secure checkout…";
+  location.replace(url);
+})();
+</script>
+</body>
+</html>
