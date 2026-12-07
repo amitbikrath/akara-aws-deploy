@@ -8,3 +8,4 @@ node docs/tests/shop-logic.test.mjs > /dev/null
 echo "shop logic ok"
 for f in lambdas/*/index.js; do node --check "$f"; done
 echo "lambdas ok: $(ls lambdas/*/index.js | wc -l | tr -d ' ') index.js files parse"
+python3 -I scripts/check_sanskrit.py $(grep -v '^#' content/sanskrit/pages.txt)

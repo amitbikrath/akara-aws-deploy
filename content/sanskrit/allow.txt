@@ -1,0 +1,10 @@
+# Titles, mantras and short phrases approved for use. One per line. Add a note line above each group.
+# Titles and closings (owner-approved, 2026-12-07)
+रुद्राष्टकम्
+हर हर महादेव
+गोस्वामी तुलसीदासकृतम्
+# Poster top line, owner pick 2026-12-07
+ॐ नमो भगवते रुद्राय
+# Ṛgveda 7.59.12 (Mahāmṛtyuñjaya), quoted on deck frame 15
+त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्
+उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात्
