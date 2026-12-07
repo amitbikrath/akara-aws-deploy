@@ -3,7 +3,7 @@
 #
 #   scripts/ship.sh frontend/public/akara/lib.jsx frontend/public/darshan.html
 #   scripts/ship.sh --dry-run <files...>     show the plan, upload nothing
-#   scripts/ship.sh --verify  <files...>     only compare live bytes to local
+#   scripts/ship.sh --verify  <files...>     only compare live bytes (and type) to local
 #
 # A .jsx in the list is compiled first and its public/akara/js/*.js is shipped with it
 # (browsers load the .js; the .jsx stays live for old pages still on Babel).
@@ -41,14 +41,43 @@ done
 
 sha() { shasum -a 256 | cut -c1-64; }
 
+# Content-Type and Cache-Control for a NEW object, by file kind. Every kind we ship needs a line:
+# the fallback (octet-stream) breaks fonts and images in some browsers.
+newtype() {
+  case "$1" in
+    *.html) echo "text/html; charset=utf-8|no-cache" ;;
+    akara/vendor/*.js) echo "text/javascript; charset=utf-8|public, max-age=31536000, immutable" ;;
+    *.js) echo "text/javascript; charset=utf-8|public, max-age=300" ;;
+    *.json) echo "application/json|no-cache" ;;
+    *.xml) echo "application/xml|no-cache" ;;
+    *.css) echo "text/css; charset=utf-8|public, max-age=300" ;;
+    *.webp) echo "image/webp|public, max-age=300" ;;
+    *.jpg|*.jpeg) echo "image/jpeg|public, max-age=300" ;;
+    *.png) echo "image/png|public, max-age=300" ;;
+    *.svg) echo "image/svg+xml|public, max-age=300" ;;
+    *.woff2) echo "font/woff2|public, max-age=300" ;;
+    *.mp3) echo "audio/mpeg|public, max-age=300" ;;
+    *.mp4) echo "video/mp4|public, max-age=300" ;;
+    *) echo "binary/octet-stream|public, max-age=300" ;;
+  esac
+}
+
 verify() {
   local bad=0
   for i in "${!keys[@]}"; do
     local key=${keys[$i]}
-    local want got
+    local want got body hdr live_type kind
     want=$(sha < "frontend/public/$key")
-    got=$(curl -fsS "$SITE/$key?v=$(date +%s)" | sha) || got=fetch-failed
-    if [ "$want" = "$got" ]; then echo "LIVE  $SITE/$key"; else echo "STALE $SITE/$key"; bad=1; fi
+    body=$(mktemp); hdr=$(mktemp)
+    curl -fsS -D "$hdr" -o "$body" "$SITE/$key?v=$(date +%s)" && got=$(sha < "$body") || got=fetch-failed
+    # Same bytes is not enough: a wrong Content-Type (octet-stream) breaks fonts and images.
+    live_type=$(tr -d '\r' < "$hdr" | awk -F': ' 'tolower($1)=="content-type"{t=$2} END{print t}')
+    rm -f "$body" "$hdr"
+    kind=$(newtype "$key"); kind=${kind%%|*}
+    if [ "$want" != "$got" ]; then echo "STALE $SITE/$key"; bad=1
+    elif [[ "$live_type" == *octet-stream* && "$kind" != *octet-stream* ]]; then
+      echo "BAD-TYPE $SITE/$key is served as '$live_type', want '$kind'"; bad=1
+    else echo "LIVE  $SITE/$key"; fi
   done
   return $bad
 }
@@ -77,21 +106,7 @@ for key in "${keys[@]}"; do
   meta=$(aws s3api head-object --bucket "$BUCKET" --key "$key" \
            --query '[ContentType,CacheControl]' --output text 2>/dev/null || echo "NEW")
   if [ "$meta" = NEW ]; then
-    case "$key" in
-      *.html) ctype="text/html; charset=utf-8"; cache="no-cache" ;;
-      akara/vendor/*.js) ctype="text/javascript; charset=utf-8"; cache="public, max-age=31536000, immutable" ;;
-      *.js) ctype="text/javascript; charset=utf-8"; cache="public, max-age=300" ;;
-      *.json|*.xml) ctype=$([ "${key##*.}" = json ] && echo application/json || echo application/xml); cache="no-cache" ;;
-      *.css) ctype="text/css; charset=utf-8"; cache="public, max-age=300" ;;
-      *.webp) ctype="image/webp"; cache="public, max-age=300" ;;
-      *.jpg|*.jpeg) ctype="image/jpeg"; cache="public, max-age=300" ;;
-      *.png) ctype="image/png"; cache="public, max-age=300" ;;
-      *.svg) ctype="image/svg+xml"; cache="public, max-age=300" ;;
-      *.woff2) ctype="font/woff2"; cache="public, max-age=300" ;;
-      *.mp3) ctype="audio/mpeg"; cache="public, max-age=300" ;;
-      *.mp4) ctype="video/mp4"; cache="public, max-age=300" ;;
-      *) ctype="binary/octet-stream"; cache="public, max-age=300" ;;
-    esac
+    IFS="|" read -r ctype cache <<<"$(newtype "$key")"
   else
     ctype=$(cut -f1 <<<"$meta"); cache=$(cut -f2 <<<"$meta")
     # No Cache-Control on the live object: pages must revalidate, everything else 5 min.

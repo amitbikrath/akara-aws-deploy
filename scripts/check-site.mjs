@@ -56,5 +56,18 @@ for (const f of ['index.html', 'akara.html']) {
   else if (at > html.indexOf('<script src="vendor/')) fail.push(`akara/${f}: boot-rescue must come before the vendor scripts`);
 }
 
+// 5. Every public page (top-level *.html, not noindex) must be in a sitemap. The main sitemap
+//    list lives in the akara-times-daily Lambda (lambdas/times_daily/index.js), which rewrites
+//    sitemap.xml every day; that Lambda must be redeployed after you add a line.
+const OWN_SITEMAP = { darshan: 'sitemap-darshan.xml, written by lambdas/darshan_snapshot/pages.js' };
+const timesSrc = fs.readFileSync(path.join(root, 'lambdas/times_daily/index.js'), 'utf8');
+const inSitemap = new Set([...timesSrc.matchAll(/loc: `\$\{SITE\}\/([a-z0-9-]*)`/g)].map(m => m[1]));
+const pages = fs.readdirSync(pub).filter(f => f.endsWith('.html') && f !== 'index.html');
+for (const f of pages) {
+  const name = f.slice(0, -5);
+  if (/noindex/i.test(fs.readFileSync(path.join(pub, f), 'utf8')) || OWN_SITEMAP[name]) continue;
+  if (!inSitemap.has(name)) fail.push(`frontend/public/${f} is a public page but /${name} is not in the sitemap list in lambdas/times_daily/index.js (add a loc line, then redeploy that Lambda)`);
+}
+
 if (fail.length) { console.error('check FAILED\n- ' + fail.join('\n- ')); process.exit(1); }
-console.log(`check ok: ${fromLayout.length} scripts in lockstep, ${files.filter(f => f.endsWith('.jsx')).length} jsx parse, html script refs resolve`);
+console.log(`check ok: ${fromLayout.length} scripts in lockstep, ${files.filter(f => f.endsWith('.jsx')).length} jsx parse, html script refs resolve, ${pages.length} pages sitemap-checked`);
