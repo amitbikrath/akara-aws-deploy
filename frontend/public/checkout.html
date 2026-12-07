@@ -39,7 +39,8 @@
     return;
   }
   var out = new URLSearchParams();
-  q.forEach(function (v, k) { if (k !== "products" && k !== "coupon") out.append(k, v); });
+  out.set("country", "US");   // US market: Printify items are sold out in the default (India) market
+  q.forEach(function (v, k) { if (k !== "products" && k !== "coupon" && k !== "country") out.append(k, v); });
   var coupon = q.get("coupon");
   if (coupon) out.set("discount", coupon);         // Shopify applies it at checkout
   var url = STORE + "/cart/" + lines.join(",") + (out.toString() ? "?" + out.toString() : "");
