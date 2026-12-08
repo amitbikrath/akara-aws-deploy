@@ -5,6 +5,7 @@ Nothing here has run. Written 2026-12-09 with the preflight.
 ## Before
 1. `cd akara && node scripts/build-shop-v3.mjs && node scripts/shop-preflight.mjs` must print `0 failed`.
 2. Open one Shopify checkout by hand on a phone (add a tee, press Checkout, see the Razorpay/UPI page, close it). A script cannot do this: Shopify's bot shield answers scripts with 403.
+   Done 2026-12-09 by the owner on a phone (new page from the Mac over Wi-Fi): checkout opened, UPI and cards shown.
 
 ## Go live: option B (no AWS change, recommended first)
 3. Upload the new page. It is a new folder, so nothing live is overwritten:
