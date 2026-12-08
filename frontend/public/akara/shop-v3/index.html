@@ -353,6 +353,10 @@ footer .big{font-weight:700;letter-spacing:.3em;font-size:22px}
 .skel{background:linear-gradient(90deg,var(--tile),var(--chip),var(--tile));background-size:200% 100%;animation:sk 1.4s linear infinite}
 @keyframes sk{to{background-position:-200% 0}}
 .hidden{display:none!important}
+/* Tall photos (tees on models, 2:3 posters) in shorter boxes: keep the top (heads, titles); art is never cut. */
+.card .ph img.tall,.pdp .gal img.tall,.line img.tall,.upsell img.tall{object-position:50% 0}
+.card[data-type="wall"] .ph img.tall,.card[data-type="desk"] .ph img.tall{object-fit:contain;object-position:50% 50%}
+.cat img{object-position:50% 18%}
 .rev{font-size:13px;color:var(--mute)}.rev a{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.skel{animation:none}.sheet,.sheet.pdp,.search,.mmenu,.scrim,.toast{transition-duration:.01s!important}.vals.shake{animation:none!important}}
 </style>
@@ -522,7 +526,7 @@ const HOVER=matchMedia("(hover:hover) and (pointer:fine)").matches;
 function cardHTML(p,i){
   const alt=p.imgs[1];
   const sale=p.cmp>p.price;
-  return `<a class="card rv" style="--i:${i%8}" href="#/p/${esc(p.handle)}" data-p="${esc(p.handle)}">
+  return `<a class="card rv" style="--i:${i%8}" href="#/p/${esc(p.handle)}" data-p="${esc(p.handle)}" data-type="${p.type}">
     <div class="ph">
       ${isNew(p)?`<span class="badge">New</span>`:sale?`<span class="badge acc">Sale</span>`:""}
       <img class="main" loading="lazy" decoding="async" src="${esc(img(p.imgs[0],540))}" srcset="${esc(img(p.imgs[0],360))} 360w, ${esc(img(p.imgs[0],540))} 540w, ${esc(img(p.imgs[0],800))} 800w" sizes="(max-width:700px) 50vw, (max-width:1100px) 33vw, 25vw" alt="${esc(p.fullName)}">
@@ -534,6 +538,8 @@ function cardHTML(p,i){
   </a>`;
 }
 function deityArt(id){return ART+THEME_FILE[st.theme]+"-"+id+".webp";}
+const markTall=im=>{if(im&&im.tagName==="IMG"&&im.naturalWidth&&im.naturalWidth/im.naturalHeight<0.78)im.classList.add("tall");};
+document.addEventListener("load",e=>markTall(e.target),true);
 document.addEventListener("error",e=>{const im=e.target;if(im.tagName==="IMG"&&/deities\/web\/(bagla|astro)-/.test(im.src)&&!im.dataset.fb){im.dataset.fb=1;im.src=im.src.replace(/(bagla|astro)-/,"rudra-");}},true);
 function countFor(id){return st.products.filter(p=>p.deity===id).length;}
 function laneHTML(){
@@ -702,7 +708,7 @@ function paint(html){
   $("#view").innerHTML=html;
   const s=$("#sort"); if(s){s.value=st.sort;}
   const hero=$("#hero"); if(hero){const im=hero.querySelector("img");const go=()=>requestAnimationFrame(()=>hero.classList.add("ready"));im.complete?go():(im.onload=go,setTimeout(go,900));}
-  observe(); chrome();
+  observe(); chrome(); document.querySelectorAll("#view img").forEach(im=>{if(im.complete)markTall(im);});
 }
 
 /* ================= Reveal ================= */
