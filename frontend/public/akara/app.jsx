@@ -61,6 +61,21 @@ function Cursor(){
   );
 }
 
+// Shop v3 (new design, 2026-12-09). OFF until the owner says go live.
+// ON: every /shop and /products link leaves this app for the new page
+// /akara/shop-v3/index.html (it reads /shop/{handle}, ?aisle=, ?deity=, ?region=, utm_*).
+// If a CloudFront Function already serves the new page at /shop, this app never
+// sees those paths and only the homepage "open shop" buttons use the switch.
+const AK_SHOP_V3 = false;
+const AK_SHOP_V3_PAGE = "/akara/shop-v3/index.html";
+function akShopV3Url(pathname, search, hash){
+  const m = pathname.match(/^\/(?:shop|products)\/([^/]+)\/?$/);
+  return AK_SHOP_V3_PAGE + (search || "") + (m ? "#/p/" + m[1] : (hash && hash.startsWith("#/") ? hash : ""));
+}
+if (typeof window !== "undefined" && AK_SHOP_V3 && /^\/(shop|products)(\/|$)/.test(window.location.pathname)){
+  window.location.replace(akShopV3Url(window.location.pathname, window.location.search, window.location.hash));
+}
+
 // Shopify-style product links (/products/{handle}, used by ads and the Meta
 // catalog) open the product page at /shop/{handle}; utm_* / fbclid stay on.
 if (typeof window !== "undefined"){
@@ -92,6 +107,7 @@ function App(){
     };
     window.__closeGallery = ()=> setGalleryOpen(false);
     window.__openShop = (opts)=>{
+      if(AK_SHOP_V3){ window.location.assign("/shop" + ((opts && opts.aisle) ? `?aisle=${opts.aisle}` : "")); return; }
       setShopAisle((opts && opts.aisle) || null);
       setShopOpen(true);
       if(window.location.pathname !== "/shop") history.pushState({ akShop:true }, "", "/shop" + ((opts && opts.aisle) ? `?aisle=${opts.aisle}` : ""));
