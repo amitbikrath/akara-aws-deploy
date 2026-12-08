@@ -66,14 +66,14 @@ function Cursor(){
 // /akara/shop-v3/index.html (it reads /shop/{handle}, ?aisle=, ?deity=, ?region=, utm_*).
 // If a CloudFront Function already serves the new page at /shop, this app never
 // sees those paths and only the homepage "open shop" buttons use the switch.
-const AK_SHOP_V3 = false;
+const AK_SHOP_V3 = true; // LIVE 2026-12-09 (owner yes). Undo: false + ship.sh app.jsx, and put akara-admin-url-rewrite back on CloudFront.
 const AK_SHOP_V3_PAGE = "/akara/shop-v3/index.html";
 function akShopV3Url(pathname, search, hash){
   const m = pathname.match(/^\/(?:shop|products)\/([^/]+)\/?$/);
   return AK_SHOP_V3_PAGE + (search || "") + (m ? "#/p/" + m[1] : (hash && hash.startsWith("#/") ? hash : ""));
 }
-if (typeof window !== "undefined" && AK_SHOP_V3 && /^\/(shop|products)(\/|$)/.test(window.location.pathname)){
-  window.location.replace(akShopV3Url(window.location.pathname, window.location.search, window.location.hash));
+if (typeof window !== "undefined" && AK_SHOP_V3 && (/^\/(shop|products)(\/|$)/.test(window.location.pathname) || window.location.hash === "#shop")){
+  window.location.replace(window.location.hash === "#shop" ? "/shop" + window.location.search : akShopV3Url(window.location.pathname, window.location.search, window.location.hash));
 }
 
 // Shopify-style product links (/products/{handle}, used by ads and the Meta
