@@ -6,6 +6,8 @@ Usage: stotra_build.py posts/<work>/work.json [--check]
 Writes posts/<work>/deck.html (rendered by stotra_render.sh) and
 akara/frontend/public/<slug>.html (shipped by ship.sh). With --check it writes
 nothing and fails when either file differs from what work.json would build.
+"page_public": false in work.json keeps the page at posts/<work>/page.html until
+the owner approves it (G3); set it true then, add the sitemap line, and ship.
 
 Templates: akara/content/stotra/templates/{deck,page}.html.
 Frame kinds in work.json:
@@ -131,7 +133,8 @@ def main():
     work = json.load(open(path, encoding='utf-8'))
     deck, page = build(work)
     outs = {os.path.join(os.path.dirname(path), 'deck.html'): deck,
-            os.path.join(ROOT, 'frontend', 'public', work['slug'] + '.html'): page}
+            (os.path.join(ROOT, 'frontend', 'public', work['slug'] + '.html') if work.get('page_public', True)
+             else os.path.join(os.path.dirname(path), 'page.html')): page}
     bad = 0
     if '--check' not in sys.argv:
         ensure_assets(os.path.dirname(path), work['slug'])
