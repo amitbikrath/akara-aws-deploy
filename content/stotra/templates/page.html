@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{head_title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="https://www.akara.studio/{{slug}}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Akara">
+<meta property="og:title" content="{{og_title}}">
+<meta property="og:description" content="{{og_description}}">
+<meta property="og:image" content="https://www.akara.studio/akara/{{slug}}/og.jpg">
+<meta property="og:image:secure_url" content="https://www.akara.studio/akara/{{slug}}/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{og_image_alt}}">
+<meta property="og:url" content="https://www.akara.studio/{{slug}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Akara__1">
+<meta name="twitter:title" content="{{og_title}}">
+<meta name="twitter:description" content="{{og_description}}">
+<meta name="twitter:image" content="https://www.akara.studio/akara/{{slug}}/og.jpg">
+<meta name="theme-color" content="#ece6da">
+<link rel="icon" href="/favicon.ico">
+<link rel="preload" as="image" href="/akara/{{slug}}/art/{{first_art}}.webp" type="image/webp">
+<link href="/akara/{{slug}}/fonts/fonts.css" rel="stylesheet">
+<style>
+@property --acc{syntax:'<color>';inherits:true;initial-value:#a8321f}
+@property --sub{syntax:'<color>';inherits:true;initial-value:#6d6658}
+@property --ln{syntax:'<color>';inherits:true;initial-value:#c9bfae}
+@property --bg{syntax:'<color>';inherits:true;initial-value:#ece6da}
+:root{--ease:cubic-bezier(.22,.61,.36,1);--stage:42vw;
+  --serif:'Instrument Serif',Georgia,serif;--dev:'Tiro Devanagari Sanskrit','Noto Serif Devanagari',serif;--mono:'JetBrains Mono',ui-monospace,monospace;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{--bg:#ece6da;--fg:#15130f;--acc:#a8321f;--sub:#6d6658;--ln:#c9bfae;
+  background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  transition:--bg 1.2s var(--ease),color 1.2s var(--ease),--acc 1.2s var(--ease),--sub 1.2s var(--ease),--ln 1.2s var(--ease)}
+body[data-theme=night]{--bg:#0d0c0a;--fg:#ece3cf;--acc:#c8a15a;--sub:#8f8878;--ln:#3a352c}
+a{color:inherit}
+
+/* masthead */
+.mast{position:fixed;z-index:6;top:0;left:var(--stage);right:0;display:flex;justify-content:space-between;align-items:center;
+  padding:18px 44px 14px 58px;font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--sub);
+  background:linear-gradient(var(--bg) 55%,transparent)}
+.mast a{text-decoration:none}
+.mast .home b{color:var(--acc);font-weight:500}
+.mast .home:hover{color:var(--fg)}
+.mast .cnt{font-variant-numeric:tabular-nums}
+
+/* art stage */
+.stage{position:fixed;z-index:3;left:0;top:0;width:var(--stage);height:100vh;height:100lvh;overflow:hidden;background:var(--bg);contain:strict}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity,transform}
+.stage img.on{opacity:1}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage .fade{position:absolute;inset:0;pointer-events:none;transition:opacity 1.2s var(--ease)}
+.stage .fade.p{background:linear-gradient(90deg,transparent 74%,#ece6da)}
+.stage .fade.n{background:linear-gradient(90deg,transparent 64%,#0d0c0a);opacity:0}
+body[data-theme=night] .stage .fade.p{opacity:0}
+body[data-theme=night] .stage .fade.n{opacity:1}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(0,0,0,.09) .9px,transparent 1.3px);background-size:5px 5px;mix-blend-mode:multiply;opacity:.5}
+
+/* rail */
+.rail{position:fixed;z-index:6;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px}
+.rail button{all:unset;cursor:pointer;width:14px;height:2px;background:var(--ln);transition:background .9s var(--ease),width .9s var(--ease)}
+.rail button.on{background:var(--acc);width:22px}
+.rail button:focus-visible{outline:1px solid var(--acc);outline-offset:4px}
+
+/* leaves */
+main{margin-left:var(--stage);position:relative;z-index:2}
+.leaf{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:110px 84px 90px 58px;max-width:800px}
+.kick{font:500 12px/1.4 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--sub)}
+.kick b{color:var(--acc);font-weight:500}
+.num{font:400 clamp(96px,9vw,150px)/.9 var(--dev);color:var(--acc);margin:28px 0 6px -4px}
+.dev{font:400 clamp(25px,2.25vw,34px)/1.62 var(--dev)}
+.dev span{display:block}
+.iast{font:italic 400 clamp(18px,1.45vw,21px)/1.45 var(--serif);color:var(--sub);margin-top:16px}
+.rule{height:1px;background:var(--ln);margin:32px 0 26px;position:relative}
+.rule::before{content:"";position:absolute;left:0;top:-3px;width:7px;height:7px;background:var(--acc);transform:rotate(45deg)}
+.lab{font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--acc);margin-bottom:11px}
+.mean{font:400 clamp(17px,1.35vw,20px)/1.6 var(--sans);opacity:.92}
+.deep{font:italic 400 clamp(22px,1.9vw,28px)/1.32 var(--serif)}
+.deep em,.h1 i{font-style:normal;color:var(--acc)}
+.h1 i{font-style:italic}
+.pg{margin-top:40px;font:500 11px/1 var(--mono);letter-spacing:.22em;color:var(--sub)}
+.h1{font:400 clamp(44px,4.6vw,72px)/1 var(--serif);letter-spacing:-.01em;margin-top:26px}
+.dek{font:italic 400 clamp(22px,1.9vw,28px)/1.3 var(--serif);color:var(--sub);margin-top:16px}
+.date{font:500 12px/1.5 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-top:22px}
+.body{font:400 clamp(17px,1.35vw,20px)/1.62 var(--sans);margin-top:20px}
+.body p+p{margin-top:16px}
+.drop::first-letter{font:400 4.1em/.8 var(--serif);float:left;margin:6px 12px 0 -2px;color:var(--acc)}
+.voice{font:italic 400 clamp(24px,2.1vw,31px)/1.28 var(--serif);border-left:2px solid var(--acc);padding-left:18px;margin:18px 0}
+.note{font:400 clamp(15px,1.15vw,17px)/1.55 var(--sans);color:var(--sub);margin-top:22px;border-top:1px solid var(--ln);padding-top:16px}
+.note b{color:var(--acc);font-weight:500}
+.cover-dev{font:400 clamp(64px,7.4vw,118px)/1.05 var(--dev);margin-top:24px}
+.cover-en{font:italic 400 clamp(34px,3.2vw,50px)/1 var(--serif);color:var(--acc);margin-top:6px}
+.cover-dek{font:italic 400 clamp(22px,1.9vw,29px)/1.3 var(--serif);max-width:470px;margin-top:24px}
+.cue{margin-top:44px;font:500 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--acc);display:flex;gap:12px;align-items:center}
+.cue i{display:block;width:1px;height:34px;background:var(--acc);transform-origin:top;animation:cue 2.4s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.vstack{font:400 clamp(30px,2.9vw,44px)/1.55 var(--dev)}
+.vstack span{display:block}
+.big{font:italic 400 clamp(26px,2.4vw,36px)/1.28 var(--serif);margin-top:18px}
+.list{margin-top:28px;display:flex;flex-direction:column;gap:24px}
+.item{display:grid;grid-template-columns:34px 1fr;gap:6px}
+.item .k{font:400 26px/1 var(--dev);color:var(--acc);padding-top:2px}
+.item h4{font:400 clamp(24px,2vw,29px)/1.15 var(--serif)}
+.item p{font:400 clamp(16px,1.25vw,18px)/1.5 var(--sans);color:var(--sub);margin-top:3px}
+.item p b{font-weight:500;color:var(--fg)}
+.astro{margin-top:20px;border-top:1px solid var(--ln)}
+.row{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;padding:18px 0;border-bottom:1px solid var(--ln)}
+.row h5{font:400 clamp(22px,1.75vw,26px)/1.1 var(--serif)}
+.row h5 small{display:block;font:400 14px/1.4 var(--sans);color:var(--sub);margin-top:4px}
+.row p{font:400 clamp(15px,1.15vw,17px)/1.45 var(--sans)}
+.row p i{display:block;font:italic 400 19px/1.3 var(--serif);color:var(--acc);margin-top:5px}
+.close-foot{margin-top:34px;display:flex;flex-wrap:wrap;gap:26px;align-items:center}
+.seal{position:relative;width:96px;height:96px;flex:none}
+.seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.seal img{position:absolute;left:50%;top:50%;height:58%;transform:translate(-50%,-50%)}
+.seal text{font-family:var(--serif);font-size:19px;letter-spacing:5px}
+.links{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:30px;font:500 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase}
+.links a,.links button{all:unset;cursor:pointer;color:var(--acc);border-bottom:1px solid var(--ln);padding-bottom:6px;transition:border-color .9s var(--ease)}
+.links a:hover,.links button:hover{border-color:var(--acc)}
+.toast{position:fixed;z-index:9;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:var(--fg);color:var(--bg);
+  font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;padding:12px 18px;transition:opacity .9s var(--ease),transform .9s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* staggered reveal (only when JS runs) */
+.js .r{opacity:0;transform:translateY(16px);transition:opacity 1.1s var(--ease),transform 1.3s var(--ease);transition-delay:calc(var(--i,0) * 110ms + 200ms)}
+.js .leaf.in .r{opacity:1;transform:none}
+
+/* phone: art on top, text below */
+@media (max-width:860px){
+  :root{--stage:100vw}
+  .stage{width:100%;height:44svh}
+  .stage .fade.p{background:linear-gradient(180deg,transparent 58%,#ece6da)}
+  .stage .fade.n{background:linear-gradient(180deg,transparent 52%,#0d0c0a)}
+  .mast{left:0;top:auto;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 45%);font-size:10px}
+  main{margin-left:0;padding-top:44svh}
+  .leaf{min-height:auto;padding:30px 22px 70px;justify-content:flex-start;scroll-margin-top:44svh}
+  .rail{display:none}
+  .row{grid-template-columns:1fr}
+  .num{margin-top:18px}
+}
+.still *{transition:none!important;animation:none!important}.still .r{opacity:1!important;transform:none!important}
+@media (prefers-reduced-motion:reduce){
+  .js .r{transform:none;transition:opacity .4s linear;transition-delay:0s}
+  .cue i{animation:none}
+  body{transition:none}
+}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BQEB260FD7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-BQEB260FD7');
+</script>
+<script async src="/akara/ak-track.js"></script>
+<script>document.documentElement.classList.add('js');if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still')</script>
+</head>
+<body data-theme="paper">
+
+<header class="mast">
+  <a class="home" href="/"><b>Akara</b> · Artifacts</a>
+  <span class="cnt"><span id="cnt">01</span> / {{N}}</span>
+</header>
+
+<div class="stage" aria-hidden="true">
+  <img id="imA" class="on" alt="" src="/akara/{{slug}}/art/{{first_art}}.webp" decoding="async">
+  <img id="imB" alt="" decoding="async">
+  <canvas id="smoke"></canvas>
+  <div class="fade p"></div><div class="fade n"></div>
+</div>
+
+<nav class="rail" id="rail" aria-label="Leaves"></nav>
+
+<main>
+{{LEAVES}}</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var ART='/akara/{{slug}}/art/';
+  var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var leaves=[].slice.call(document.querySelectorAll('.leaf'));
+  var N=leaves.length;
+
+  function track(name,params){
+    params=params||{}; params.item_id='{{slug}}';
+    if(window.akTrack) window.akTrack(name,params); else if(window.gtag) window.gtag('event',name,params);
+  }
+
+  // stagger index for each reveal block
+  leaves.forEach(function(l){ [].slice.call(l.querySelectorAll('.r')).forEach(function(el,i){ el.style.setProperty('--i',Math.min(i,10)); }); });
+
+  // ---------- seal (same mark as the carousel) ----------
+  (function(){
+    var id='z', arcs='<path id="st'+id+'" d="M 31 100 A 69 69 0 0 1 169 100"/><path id="sb'+id+'" d="M 32.5 100 A 67.5 67.5 0 0 0 167.5 100"/>';
+    var col='#d9b26a', words='<text fill="'+col+'"><textPath href="#st'+id+'" startOffset="50%" text-anchor="middle">AKARA</textPath></text><text fill="'+col+'"><textPath href="#sb'+id+'" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">AKARA</textPath></text>';
+    var svg='<defs>'+arcs+'<radialGradient id="gg'+id+'" cx="38%" cy="30%" r="62%"><stop offset="0" stop-color="#3b342c"/><stop offset=".6" stop-color="#1c1915"/><stop offset="1" stop-color="#0a0908"/></radialGradient>'+
+      '<linearGradient id="hl'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
+      '<clipPath id="cp'+id+'"><circle cx="100" cy="100" r="95"/></clipPath></defs>'+
+      '<circle cx="100" cy="100" r="95" fill="url(#gg'+id+')"/>'+
+      '<g clip-path="url(#cp'+id+')"><path d="M 22 92 A 78 78 0 0 1 178 92 A 90 64 0 0 0 22 92 Z" fill="url(#hl'+id+')" opacity=".5"/></g>'+
+      '<circle cx="100" cy="100" r="97" fill="none" stroke="#15130f" stroke-width="2"/><circle cx="100" cy="100" r="95.2" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/>'+
+      '<circle cx="100" cy="100" r="88" fill="none" stroke="'+col+'" stroke-width=".7" opacity=".6"/>'+words;
+    document.getElementById('seal').innerHTML='<svg viewBox="0 0 200 200">'+svg+'</svg><img src="/akara/{{slug}}/crystal-gold-tight.png" alt="">';
+  })();
+
+  // ---------- rail + counter ----------
+  var rail=document.getElementById('rail'), cnt=document.getElementById('cnt'), ticks=[];
+  leaves.forEach(function(l,i){
+    var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Leaf '+(i+1));
+    b.onclick=function(){ l.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'}); };
+    rail.appendChild(b); ticks.push(b);
+  });
+
+  // ---------- the art stage ----------
+  // Change of leaf: the art blurs, then breaks into ink smoke, then the next art settles in.
+  // Blur is a cross-fade to a pre-blurred 360 px copy (no live CSS blur, so phones stay at 60 fps);
+  // the smoke is a 128 x 128 noise mask, scaled up by the canvas.
+  var stage=document.querySelector('.stage'), cv=document.getElementById('smoke'), ctx=cv.getContext('2d');
+  var imgs=[document.getElementById('imA'),document.getElementById('imB')], front=0;
+  var blurCache={}, sharpCache={};
+  function blurImg(k){ if(!blurCache[k]){ var im=new Image(); im.decoding='async'; im.src=ART+k+'-blur.webp'; blurCache[k]=im; } return blurCache[k]; }
+  function preload(k){ if(k && !sharpCache[k]){ var im=new Image(); im.decoding='async'; im.src=ART+k+'.webp'; sharpCache[k]=im; } blurImg(k); }
+
+  var G=128, GH=G+48, noise=new Float32Array(G*GH);
+  (function(){ // value-noise fBm, made once
+    function h(x,y){ var s=Math.sin(x*127.1+y*311.7)*43758.5453; return s-Math.floor(s); }
+    function vn(x,y){ var xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi, u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+      var a=h(xi,yi), b=h(xi+1,yi), c=h(xi,yi+1), d=h(xi+1,yi+1); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; }
+    var mn=9, mx=-9;
+    for(var y=0;y<GH;y++) for(var x=0;x<G;x++){
+      var n=0, f=1/22, amp=1, sum=0;
+      for(var o=0;o<4;o++){ n+=vn(x*f+o*7.3,y*f+o*3.1)*amp; sum+=amp; f*=2.1; amp*=.5; }
+      n/=sum; n=n*.78+(1-Math.min(y,G)/G)*.22; // smoke lifts from the bottom up
+      noise[y*G+x]=n; if(n<mn) mn=n; if(n>mx) mx=n;
+    }
+    for(var i=0;i<noise.length;i++) noise[i]=(noise[i]-mn)/(mx-mn);
+  })();
+  var mk=document.createElement('canvas'); mk.width=mk.height=G; var mx=mk.getContext('2d'), mData=mx.createImageData(G,G);
+  var ik=document.createElement('canvas'); ik.width=ik.height=G; var ix=ik.getContext('2d'), iData=ix.createImageData(G,G);
+
+  function size(){ var r=stage.getBoundingClientRect(); cv.width=Math.max(1,Math.round(r.width)); cv.height=Math.max(1,Math.round(r.height)); }
+  size(); window.addEventListener('resize',size);
+
+  function cover(im,pos){ // object-fit:cover math for the canvas
+    var W=cv.width, H=cv.height, iw=im.naturalWidth||1, ih=im.naturalHeight||1, s=Math.max(W/iw,H/ih), dw=iw*s, dh=ih*s;
+    var p=(pos||'50% 50%').split(' '), px=parseFloat(p[0])/100, py=parseFloat(p[1]||'50')/100;
+    return [(W-dw)*px,(H-dh)*py,dw,dh];
+  }
+  function sm(a,b,x){ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }
+  function ease(x){ return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
+
+  function drawSmoke(fromK,fromPos,d,drift,ink){
+    var W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+    var b=blurImg(fromK); if(!b.complete||!b.naturalWidth) return;
+    var md=mData.data, idd=iData.data, off=Math.min(GH-G,Math.floor(drift*(GH-G))), band=.2;
+    for(var y=0;y<G;y++){ var sy=y+off;
+      for(var x=0;x<G;x++){ var n=noise[sy*G+x], j=(y*G+x)*4;
+        var a=sm(d-band,d,n);              // what is left of the blurred art
+        var e=a*(1-sm(d,d+band*.9,n));     // the burning edge = ink
+        md[j+3]=a*255;
+        idd[j]=ink[0]; idd[j+1]=ink[1]; idd[j+2]=ink[2]; idd[j+3]=d>0?e*e*ink[3]:0;
+      } }
+    mx.putImageData(mData,0,0); ix.putImageData(iData,0,0);
+    var r=cover(b,fromPos); ctx.globalCompositeOperation='source-over'; ctx.drawImage(b,r[0],r[1],r[2],r[3]);
+    ctx.globalCompositeOperation='destination-in'; ctx.drawImage(mk,0,0,W,H);
+    ctx.globalCompositeOperation='source-over'; ctx.drawImage(ik,0,0,W,H);
+  }
+
+  var shown={k:'cf8e8e',pos:'50% 50%'}, want=null, busy=false;
+  function setImg(el,leaf){ el.style.objectPosition=leaf.dataset.pos||'50% 50%'; el.style.filter=leaf.dataset.filter||''; }
+  setImg(imgs[0],leaves[0]);
+
+  function show(leaf){ want=leaf; if(!busy) run(); }
+  function run(){
+    var leaf=want; want=null; if(!leaf) return;
+    var k=leaf.dataset.art; if(k===shown.k) return;
+    busy=true;
+    var a=imgs[front], b=imgs[1-front], from=shown, night=document.body.dataset.theme==='night';
+    var ink=night?[150,142,124,150]:[34,30,24,170];
+    setImg(b,leaf); b.style.transition='none'; b.style.transform='scale(1.035)'; b.classList.remove('on');
+    b.src=ART+k+'.webp';
+    shown={k:k,pos:leaf.dataset.pos};
+    function finish(){ cv.style.opacity=0; ctx.clearRect(0,0,cv.width,cv.height); front=1-front; busy=false; if(want) run(); }
+    if(RM.matches||document.documentElement.classList.contains('still')){
+      a.style.transition='opacity .6s linear'; b.style.transition='opacity .6s linear'; b.style.transform='none';
+      a.classList.remove('on'); b.classList.add('on'); setTimeout(finish,650); return;
+    }
+    var T=1600, t0=performance.now(), started=false;
+    cv.style.opacity=1; blurImg(from.k);
+    a.style.transition='opacity .5s cubic-bezier(.4,0,.2,1)'; a.classList.remove('on');
+    (function tick(now){
+      var t=now-t0;
+      // 0–0.5 s: sharp art melts into its blurred copy. 0.35–1.3 s: the blur burns away as ink smoke.
+      var d=ease(sm(350,1300,t))*1.18;
+      drawSmoke(from.k,from.pos,d,t/T,ink);
+      if(!started && t>=900){ started=true;
+        void b.offsetWidth; b.style.transition='opacity .8s cubic-bezier(.22,.61,.36,1),transform 1.1s cubic-bezier(.22,.61,.36,1)';
+        b.classList.add('on'); b.style.transform='none'; }
+      if(t<T+150) requestAnimationFrame(tick); else finish();
+    })(t0);
+  }
+
+  // ---------- which leaf is being read ----------
+  var cur=0, seen={};
+  function activate(i){
+    if(i===cur && seen[i]) return; cur=i;
+    var l=leaves[i];
+    document.body.dataset.theme=l.dataset.theme||'paper';
+    document.querySelector('meta[name=theme-color]').content=l.dataset.theme==='night'?'#0d0c0a':'#ece6da';
+    cnt.textContent=(i<9?'0':'')+(i+1);
+    ticks.forEach(function(t,j){ t.classList.toggle('on',j===i); });
+    preload(leaves[i+1]&&leaves[i+1].dataset.art); preload(leaves[i+2]&&leaves[i+2].dataset.art);
+    show(l);
+    if(!seen[i]){ seen[i]=1; track('leaf_view',{leaf:i+1}); if(i===N-1) track('read_complete',{leaves_seen:Object.keys(seen).length}); }
+  }
+  var phone=window.matchMedia('(max-width:860px)');
+  var artIO=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting) activate(leaves.indexOf(e.target)); });
+  },{rootMargin:phone.matches?'-58% 0px -30% 0px':'-45% 0px -45% 0px'});
+  var textIO=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); textIO.unobserve(e.target); } });
+  },{rootMargin:'0px 0px -18% 0px'});
+  leaves.forEach(function(l,i){ l.id='leaf-'+(i+1); artIO.observe(l); textIO.observe(l); });
+  // deep link: /{{slug}}#leaf-9 opens on verse 8
+  var hm=/^#leaf-(\d+)$/.exec(location.hash);
+  if(hm && leaves[hm[1]-1]){ var tl=leaves[hm[1]-1]; tl.classList.add('in'); requestAnimationFrame(function(){ tl.scrollIntoView({block:'start'}); }); }
+  leaves[0].classList.add('in'); ticks[0].classList.add('on'); seen[0]=1; preload(leaves[1].dataset.art);
+  blurImg('cf8e8e');
+
+  // ---------- share ----------
+  var toast=document.getElementById('toast');
+  function say(s){ toast.textContent=s; toast.classList.add('on'); setTimeout(function(){ toast.classList.remove('on'); },1800); }
+  document.getElementById('sx').addEventListener('click',function(){ track('share',{method:'x',content_type:'artifact'}); });
+  document.getElementById('sw').addEventListener('click',function(){ track('share',{method:'whatsapp',content_type:'artifact'}); });
+  document.getElementById('sa').addEventListener('click',function(){ track('artifacts_open',{from:'{{slug}}'}); });
+  document.getElementById('sc').addEventListener('click',function(){
+    var url='https://www.akara.studio/{{slug}}'; track('share',{method:'copy_link',content_type:'artifact'});
+    (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){ say('Link copied'); },function(){ prompt('Copy this link',url); });
+  });
+  window.__rud={activate:activate,run:run,leaves:leaves,draw:drawSmoke,blur:blurImg};
+})();
+</script>
+</body>
+</html>

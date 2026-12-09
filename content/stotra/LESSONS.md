@@ -1,0 +1,27 @@
+# Stotra lessons: every mistake becomes a check
+
+Read this file before step 0 of every stotra run (skill `stotra-post`).
+The retro adds rows here. `scripts/lessons_check.py` runs in `check.sh`. It fails when a row's
+check is missing or its commit does not exist.
+
+Row format:
+- **Check**: `repo:path` or `repo:path#phrase`. The file must exist and contain the phrase.
+- **Commit**: `repo@hash`. Write `—` only for repos with no git (`home`, `project`).
+- Repos: `akara` (this repo), `print` (T Shirt Printing), `reelify` (watermark app akara),
+  `remotion` (~/remotion-video), `home` (~), `project` (the akara-aws-deploy folder).
+
+| # | Lesson | Incident | Check | Commit |
+|---|---|---|---|---|
+| 1 | Copy Sanskrit from a published source, never from memory or an AI image | Rudrāṣṭakam 2026-12-07: verses typed from memory; the GPT poster made up Sanskrit | akara:scripts/check_sanskrit.py | akara@d4d5acc |
+| 2 | A fix to deck art must also reach the web page | Rudrāṣṭakam: frames 14/15 cleaned, page still had the old art | akara:scripts/check_art_sync.py | akara@d4d5acc |
+| 3 | Every shipped file must have the right Content-Type | Rudrāṣṭakam page files went live with the wrong type | akara:scripts/ship.sh#BAD-TYPE | akara@6a5bb61 |
+| 4 | No deity ages; every claim has a source or a folk label | "Rudra is 3,000" went live on X; the owner found 13 wrong claims | home:.claude/skills/stotra-post/SKILL.md#No age, date or "first appearance" for a deity | — |
+| 5 | Posts wait for the plan's order (product live first) | X post went out before the product was live | home:.claude/skills/stotra-post/SKILL.md#Post in the plan's order | — |
+| 6 | Text and art stay off the print edge | Poster top line cut by the metal/acrylic trim | print:tools/wallart_us.py#def edge_ink | print@8903645 |
+| 7 | The commit check must be fast and need no extra package | Print commit check broke (no numpy) and took 189 s | print:check.sh#--fast | print@52bfb4f |
+| 8 | Fix the reel length before the first render | A 4:52 reel was made, then cut again to 1:17 | remotion:REEL_PLAYBOOK.md#Fix the length before the first render | remotion@e2b6411 |
+| 9 | Gate every reel master: length, jump cuts, silent tail | Reel pipeline was rebuilt by hand; jump cuts found by eye | reelify:reelify/check_reel.py | reelify@fa9c631 |
+| 10 | Set the reel cover frame; never leave frame zero | Instagram reel cover was blank | reelify:lambda/handler.py#thumbOffsetMs | reelify@bbefe90 |
+| 11 | Uploads over 10 MB go in chunks joined in the page | Reel upload over 10 MB failed in Chrome | home:.claude/docs/chrome-tools.md#10 MB per call | — |
+| 12 | Pinterest product tag: "Use a link" | Pinterest steps were buried in the X note | home:.claude/skills/pinterest-pin/SKILL.md#Use a link | — |
+| 13 | "Pune" goes on website pages only, never on a product | "Pune" was put on the poster | project:CLAUDE.md#never on a product | — |
