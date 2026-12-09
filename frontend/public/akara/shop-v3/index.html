@@ -834,12 +834,22 @@ async function migrateLiveCart(reg){
     if(n){ saveCart(true); refreshCart(); if(reg===st.region) toast("Your bag from your last visit is here."); }
   }catch(e){}
 }
+/* Email of the buyer signed in on akara.studio (same site, so the same storage). Null when not signed in or the sign-in is old. */
+function akMemberEmail(){
+  try{ const t=JSON.parse(localStorage.getItem("akara.auth.tokens")||"null"); if(!t||!t.idToken) return null;
+    const c=JSON.parse(decodeURIComponent(escape(atob(t.idToken.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))));
+    if(c.email_verified===false||!c.email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return null;
+    return c.email; }catch(e){ return null; }
+}
 async function checkout(){
   const lines=st.cart.filter(l=>l.reg===st.region); if(!lines.length) return;
   const b=$("#checkout"); b.textContent="Opening checkout…"; b.disabled=true;
   const fail=m=>{ toast(m); b.textContent="Checkout securely"; b.disabled=false; };
   try{
-    const d=await sf(`mutation($l:[CartLineInput!]!,$c:CountryCode,$a:[AttributeInput!]){cartCreate(input:{lines:$l,buyerIdentity:{countryCode:$c},attributes:$a}){cart{checkoutUrl lines(first:100){nodes{quantity merchandise{...on ProductVariant{id}}}}} userErrors{code field message} warnings{code message}}}`,{l:lines.map(x=>({merchandiseId:x.v,quantity:x.q})),c:st.region,a:utmAttrs()});
+    const mk=em=>sf(`mutation($l:[CartLineInput!]!,$bi:CartBuyerIdentityInput,$a:[AttributeInput!]){cartCreate(input:{lines:$l,buyerIdentity:$bi,attributes:$a}){cart{checkoutUrl lines(first:100){nodes{quantity merchandise{...on ProductVariant{id}}}}} userErrors{code field message} warnings{code message}}}`,{l:lines.map(x=>({merchandiseId:x.v,quantity:x.q})),bi:em?{countryCode:st.region,email:em}:{countryCode:st.region},a:utmAttrs()});
+    /* A signed-in Akara member: send their email so checkout starts filled in. If Shopify refuses the email, try again without it. */
+    const em=akMemberEmail(); let d=await mk(em);
+    if(em&&(d.cartCreate.userErrors||[]).length) d=await mk(null);
     const r=d.cartCreate;
     if(r.userErrors&&r.userErrors.length||!r.cart){
       /* A line for a variant that no longer exists fails the whole cart. Find it, drop it, ask again. */
@@ -883,7 +893,7 @@ function chrome(){
   $("#regionBtn").innerHTML=st.region==="US"?"🇺🇸 USA · $":"🇮🇳 India · ₹";
   document.body.dataset.theme=st.theme;
   $("#dock").innerHTML=`<span class="lab">Art</span>`+THEMES.map(t=>`<button data-theme="${t.id}" aria-pressed="${st.theme===t.id}"><i style="background-image:url('${ART}thumb-${THEME_FILE[t.id]}.webp')"></i><span>${t.name}</span></button>`).join("");
-  $("#mmenu").innerHTML=`<a href="#/">Shop all</a><a href="https://www.akara.studio/#account">Account</a><button class="chip" style="align-self:flex-start;margin:6px 0" id="regionBtn2">${st.region==="US"?"🇺🇸 Shopping in USD — switch to India":"🇮🇳 Shopping in INR — switch to USA"}</button><a href="#/c/clothing">Clothing</a><a href="#/c/wall">Wall Art</a><a href="#/c/desk">Desk Mats</a><a href="#deities" data-scroll="deities">Deities</a><div style="margin-top:auto;display:flex;flex-wrap:wrap;gap:8px">${DEITIES.filter(d=>countFor(d.id)).map(d=>`<a class="chip" style="font-size:13px;padding:8px 12px;height:auto" href="#/d/${d.id}">${d.label}</a>`).join("")}</div>`;
+  $("#mmenu").innerHTML=`<a href="#/">Shop all</a><a href="https://srfvqf-tj.myshopify.com/account">Your orders</a><button class="chip" style="align-self:flex-start;margin:6px 0" id="regionBtn2">${st.region==="US"?"🇺🇸 Shopping in USD — switch to India":"🇮🇳 Shopping in INR — switch to USA"}</button><a href="#/c/clothing">Clothing</a><a href="#/c/wall">Wall Art</a><a href="#/c/desk">Desk Mats</a><a href="#deities" data-scroll="deities">Deities</a><div style="margin-top:auto;display:flex;flex-wrap:wrap;gap:8px">${DEITIES.filter(d=>countFor(d.id)).map(d=>`<a class="chip" style="font-size:13px;padding:8px 12px;height:auto" href="#/d/${d.id}">${d.label}</a>`).join("")}</div>`;
   const n=st.cart.filter(l=>l.reg===st.region).reduce((a,l)=>a+l.q,0); $("#cartCount").textContent=n;
 }
 let lastFocus=null;

@@ -25,3 +25,8 @@
 - Preflight 97/97. Owner opened a checkout by hand on a phone: UPI and cards shown.
 - After go-live (headless, analytics blocked): /shop/{handle}, /products/{handle}?utm, ?region=us ($),
   homepage Shop button, /#shop, no script errors; /, /darshan, /rudrashtakam, /checkout.html, admin unchanged.
+
+## 2026-12-09: Account link + member email at checkout
+- Menu "Account" went to `akara.studio/#account`, which opened the homepage. It is now "Your orders" → Shopify customer account (same as the header icon).
+- A buyer signed in on akara.studio (`localStorage["akara.auth.tokens"]`, id_token `email`) now gets that email sent in `cartCreate.buyerIdentity.email`, so checkout opens with the email filled in. If Shopify refuses the email, the cart is made again without it.
+- Verified live with a fake signed-in member: checkout email field = the member email. Prototype backup: `juice-store-designs/shop-v3/index.before-account-2026-12-09.html`; live backup `_backup_ship_2026-12-09_102319`.
