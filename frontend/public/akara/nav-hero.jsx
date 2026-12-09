@@ -164,131 +164,45 @@ function NavAuthButton(){
   );
 }
 
-// ── Artifacts shelf ──────────────────────────────────────────────────────
-// Small one-off works. Add a new artifact HERE ONLY: the first entry is the
-// lead (big, with art); the rest list down the narrow column.
-// href → its own page. hash → an overlay inside the home app (The Edition).
-const AK_ARTIFACTS = [
-  { id:"rudrashtakam", title:"Rudrāṣṭakam", dev:"रुद्राष्टकम्", kick:"Stotra · 16 leaves",
-    dek:"Eight verses a guru sang to save his student. Read them as a scroll: meaning, story and use.",
-    href:"/rudrashtakam", img:"/akara/rudrashtakam/art/cf8e8e.webp", date:"Dec 2026" },
-  { id:"edition", title:"The Edition", dev:"वार्ता", kick:"Broadsheet",
-    dek:"Our posts from X and Instagram, set as a newspaper.", hash:"socials-page" },
-  { id:"ganpati", title:"Gaṇapati", dev:"गणपति", kick:"Online pūjā",
-    dek:"Ring the bell, offer a modak, hear his songs. Made for Gaṇeśa Caturthī.",
-    href:"/ganpati", date:"Sep 2026" },
-];
-
-function openArtifact(a){
-  if(window.akTrack) window.akTrack("artifact_open", { item_id:a.id });
-  if(a.href){ window.location.href = a.href; return; }
-  if(a.hash){ window.location.hash = "#" + a.hash; }
-}
-
-function ArtifactsShelf({ onClose }){
-  const [shown, setShown] = nhS(false);
-  const [closing, setClosing] = nhS(false);
-  const ref = nhR(null);
-  const close = ()=>{ if(closing) return; setClosing(true); setShown(false); setTimeout(onClose, 900); };
-  nhE(()=>{
-    const r = setTimeout(()=>setShown(true), 30);
-    const onKey = (e)=>{ if(e.key === "Escape") close(); };
-    const onDown = (e)=>{ if(ref.current && !ref.current.contains(e.target) && !e.target.closest("[data-artifacts-btn]")) close(); };
-    window.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown);
-    return ()=>{ clearTimeout(r); window.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
-  }, []);
-  const [lead, ...rest] = AK_ARTIFACTS;
-  const pick = (a)=>{ close(); setTimeout(()=>openArtifact(a), a.hash ? 300 : 0); };
-  const st = (i)=>({
-    opacity: shown ? 1 : 0,
-    transform: shown ? "none" : "translateY(12px)",
-    transition: `opacity 1s var(--ease) ${shown ? 160 + i*110 : 0}ms, transform 1.2s var(--ease) ${shown ? 160 + i*110 : 0}ms`,
-  });
-  return (
-    <div ref={ref} className="ak-shelf" role="dialog" aria-label="Artifacts" style={{
-      position:"fixed", top:76, left:"50%", zIndex:45, width:"min(880px, calc(100vw - 32px))",
-      transform: shown ? "translate(-50%,0)" : "translate(-50%,-10px)", opacity: shown ? 1 : 0,
-      transition:"opacity .9s var(--ease), transform 1.1s var(--ease)",
-      background:"rgba(10,9,7,.92)", backdropFilter:"blur(24px) saturate(140%)", WebkitBackdropFilter:"blur(24px) saturate(140%)",
-      border:"1px solid rgba(200,161,90,.28)", boxShadow:"0 30px 80px -20px rgba(0,0,0,.8)", color:"#ece3cf",
-    }}>
-      <div style={{ ...st(0), display:"flex", justifyContent:"space-between", alignItems:"baseline", padding:"16px 24px 12px", borderBottom:"1px solid rgba(200,161,90,.22)" }}>
-        <span className="display" style={{ fontSize:26, fontStyle:"italic" }}>Artifacts</span>
-        <span className="mono" style={{ fontSize:10, letterSpacing:".24em", textTransform:"uppercase", color:"var(--ice-muted)" }}>Small works from the studio · Pune</span>
-      </div>
-      <div className="ak-shelf-grid" style={{ display:"grid", gridTemplateColumns:"1.55fr 1fr" }}>
-        <button onClick={()=>pick(lead)} className="ak-shelf-lead" style={{ all:"unset", ...st(1), cursor:"pointer", display:"grid", gridTemplateColumns:"38% 1fr", borderRight:"1px solid rgba(200,161,90,.22)", minHeight:250 }}>
-          <div style={{ background:`#15130f url(${lead.img}) 50% 40%/cover no-repeat` }}/>
-          <div style={{ padding:"22px 24px 22px", display:"flex", flexDirection:"column" }}>
-            <span className="mono" style={{ fontSize:10, letterSpacing:".22em", textTransform:"uppercase", color:"var(--gold)" }}>New · {lead.kick}</span>
-            <span style={{ fontFamily:"'Tiro Devanagari Sanskrit', serif", fontSize:38, lineHeight:1.15, marginTop:14 }}>{lead.dev}</span>
-            <span className="display" style={{ fontSize:30, fontStyle:"italic", color:"var(--gold)", lineHeight:1 }}>{lead.title}</span>
-            <span style={{ fontFamily:"'Instrument Serif', serif", fontStyle:"italic", fontSize:18, lineHeight:1.35, opacity:.85, marginTop:12 }}>{lead.dek}</span>
-            <span className="mono" style={{ marginTop:"auto", paddingTop:16, fontSize:10, letterSpacing:".22em", textTransform:"uppercase", color:"var(--gold)" }}>Open →</span>
-          </div>
-        </button>
-        <div style={{ display:"flex", flexDirection:"column" }}>
-          {rest.map((a,i)=>(
-            <button key={a.id} onClick={()=>pick(a)} className="ak-shelf-item" style={{ all:"unset", ...st(2+i), cursor:"pointer", padding:"18px 22px", borderTop: i ? "1px solid rgba(200,161,90,.16)" : "none", display:"flex", flexDirection:"column", gap:6 }}>
-              <span className="mono" style={{ fontSize:10, letterSpacing:".22em", textTransform:"uppercase", color:"var(--ice-muted)" }}>{a.kick}</span>
-              <span style={{ display:"flex", alignItems:"baseline", gap:10 }}>
-                <span className="display" style={{ fontSize:25, fontStyle:"italic" }}>{a.title}</span>
-                <span style={{ fontFamily:"'Tiro Devanagari Sanskrit', serif", fontSize:16, color:"var(--gold)", opacity:.8 }}>{a.dev}</span>
-              </span>
-              <span style={{ fontSize:13, lineHeight:1.5, opacity:.72 }}>{a.dek}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <style>{`
-        .ak-shelf .ak-shelf-lead, .ak-shelf .ak-shelf-item{ transition-property: opacity, transform, background !important; }
-        .ak-shelf .ak-shelf-lead:hover, .ak-shelf .ak-shelf-item:hover{ background: rgba(200,161,90,.07) !important; }
-        .ak-shelf button:focus-visible{ outline:1px solid var(--gold) !important; outline-offset:-4px !important; }
-        @media (max-width:720px){ .ak-shelf-grid{ grid-template-columns:1fr !important; } .ak-shelf-lead{ border-right:none !important; border-bottom:1px solid rgba(200,161,90,.22); } }
-        @media (prefers-reduced-motion: reduce){ .ak-shelf, .ak-shelf *{ transition-duration:.01s !important; transition-delay:0s !important; transform:none !important; } }
-      `}</style>
-    </div>
-  );
-}
+// ── Artifacts ────────────────────────────────────────────────────────────
+// Artifacts is its own page: /artifacts (frontend/public/artifacts.html).
+// Add a new artifact THERE, not here. Old /#artifacts links go to it.
 
 function TopNav(){
   const [y, setY] = nhS(0);
   useScrollBus((sy)=>setY(sy));
   const scrolled = y > 60;
-  // #artifacts (e.g. from /rudrashtakam's "More artifacts") opens the shelf.
-  const [shelfOpen, setShelfOpen] = nhS(()=>window.location.hash === "#artifacts");
-  nhE(()=>{
-    const onHash = ()=>{ if(window.location.hash === "#artifacts") setShelfOpen(true); };
-    onHash();
-    window.addEventListener("hashchange", onHash);
-    window.__openArtifacts = ()=>setShelfOpen(true);
-    return ()=>{ window.removeEventListener("hashchange", onHash); delete window.__openArtifacts; };
-  }, []);
-  const closeShelf = ()=>{
-    setShelfOpen(false);
-    if(window.location.hash === "#artifacts") history.replaceState(null, "", window.location.pathname + window.location.search);
-  };
+  // Old links to /#artifacts (the shelf that came before the page) go to /artifacts.
+  nhE(()=>{ if(window.location.hash === "#artifacts") window.location.replace("/artifacts"); }, []);
   const items = [
     { id:"wallpapers",    label:"Wallpapers" },
     // Darśana is its own page (/darshan): browse by deity, bhava and colour.
     { id:"darshan",       label:"Darśana", href:"/darshan" },
-    { id:"shop",          label:"Shop" },
+    // Shop is its own page (/shop, the Murti single page), not the home strip.
+    { id:"shop",          label:"Shop", href:"/shop" },
     { id:"music",          label:"Music" },
     { id:"story",          label:"Our Story" },
-    // Artifacts opens a shelf (AK_ARTIFACTS above): The Edition overlay,
-    // /ganpati, /rudrashtakam and whatever comes next.
-    { id:"artifacts",      label:"Artifacts", shelf:true },
+    // Artifacts is its own page: /rudrashtakam, /ganpati, The Edition and what comes next.
+    { id:"artifacts",      label:"Artifacts", href:"/artifacts" },
   ];
-  const go = (item)=>{
-    if (item.shelf) { shelfOpen ? closeShelf() : setShelfOpen(true); return; }
-    if (item.href) { window.location.href = item.href; return; }
-    if (item.hash) {
-      window.location.hash = "#" + item.id;
-      return;
-    }
-    document.getElementById(item.id)?.scrollIntoView({ behavior:"smooth", block:"start" });
+  // Page items are real links (crawlers follow them); section items scroll the home page.
+  const onItem = (e, item)=>{
+    setMenu(false);
+    if (item.href) return;
+    e.preventDefault();
+    const el = document.getElementById(item.id);
+    if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+    else window.location.href = "/#" + item.id;
   };
+  const [menu, setMenu] = nhS(false);
+  nhE(()=>{
+    if(!menu) return;
+    const onKey = (e)=>{ if(e.key === "Escape") setMenu(false); };
+    window.addEventListener("keydown", onKey);
+    document.documentElement.style.overflow = "hidden";
+    return ()=>{ window.removeEventListener("keydown", onKey); document.documentElement.style.overflow = ""; };
+  }, [menu]);
+  const DEV_NUM = ["१","२","३","४","५","६","७","८","९"];
   return (
     <>
     <nav className="site-nav" style={{
@@ -311,21 +225,49 @@ function TopNav(){
       </a>
       <div className="nav-links" style={{ display:"flex", gap:36, justifyContent:"center" }}>
         {items.map((it,i)=>(
-          <button key={it.id} onClick={()=>go(it)} className="link-u" data-artifacts-btn={it.shelf ? "" : undefined} aria-expanded={it.shelf ? shelfOpen : undefined} style={{
-            background:"none", border:"none", color:"#fff",
+          <a key={it.id} href={it.href || ("#" + it.id)} onClick={(e)=>onItem(e,it)} className="link-u" style={{
+            background:"none", border:"none", color:"#fff", textDecoration:"none",
             fontSize:13, letterSpacing:".05em", fontFamily:"inherit", padding:"4px 0",
           }}>
             <span className="mono" style={{ fontSize:10, color:"var(--gold)", marginRight:6, opacity:.7 }}>0{i+1}</span>
             {it.label}
-          </button>
+          </a>
         ))}
       </div>
       <div className="nav-right" style={{ display:"flex", gap:14, alignItems:"center" }}>
         <span className="mono lang" style={{ fontSize:10, color:"var(--ice-muted)", letterSpacing:".22em" }}>EN · INR</span>
         <NavAuthButton/>
+        <button className="nav-menu-btn" aria-expanded={menu} aria-controls="ak-menu" onClick={()=>setMenu(m=>!m)}>{menu ? "Close" : "Menu"}</button>
       </div>
     </nav>
-    {shelfOpen && <ArtifactsShelf onClose={closeShelf}/>}
+    {/* Phone menu: the top links are hidden under 768 px, so phones get this list. */}
+    <div id="ak-menu" className={"ak-menu" + (menu ? " is-open" : "")} aria-hidden={!menu} onClick={(e)=>{ if(e.target === e.currentTarget) setMenu(false); }}>
+      <ol>
+        {items.map((it,i)=>(
+          <li key={it.id} style={{ transitionDelay: menu ? (180 + i*90) + "ms" : "0ms" }}>
+            <a href={it.href || ("#" + it.id)} onClick={(e)=>onItem(e,it)} tabIndex={menu ? 0 : -1}>
+              <span className="ak-menu-n">{DEV_NUM[i]}</span>{it.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p className="ak-menu-foot">Akara · a quiet catalogue of sacred art · Pune</p>
+    </div>
+    <style>{`
+      .nav-menu-btn{ display:none; background:none; border:1px solid rgba(200,161,90,.45); color:#ece3cf; font:italic 17px/1 'Instrument Serif', serif; padding:9px 14px; cursor:pointer; }
+      .ak-menu{ position:fixed; inset:0; z-index:39; background:rgba(8,7,5,.97); display:flex; flex-direction:column; justify-content:center; padding:96px 32px 40px;
+        opacity:0; visibility:hidden; transition:opacity .9s var(--ease), visibility 0s linear .9s; }
+      .ak-menu.is-open{ opacity:1; visibility:visible; transition:opacity .9s var(--ease), visibility 0s; }
+      .ak-menu ol{ list-style:none; margin:0; padding:0; border-top:1px solid rgba(200,161,90,.25); }
+      .ak-menu li{ border-bottom:1px solid rgba(200,161,90,.25); opacity:0; transform:translateY(14px); transition:opacity 1s var(--ease), transform 1.2s var(--ease); }
+      .ak-menu.is-open li{ opacity:1; transform:none; }
+      .ak-menu a{ display:flex; align-items:baseline; gap:18px; padding:16px 2px; color:#ece3cf; text-decoration:none; font:italic 34px/1.1 'Instrument Serif', serif; }
+      .ak-menu-n{ font:400 18px/1 'Tiro Devanagari Sanskrit', serif; color:var(--gold); min-width:22px; }
+      .ak-menu-foot{ margin-top:28px; font:italic 15px/1.4 'Instrument Serif', serif; color:rgba(236,227,207,.55); }
+      @media (max-width:767px){ .nav-menu-btn{ display:inline-block; } }
+      @media (min-width:768px){ .ak-menu{ display:none; } }
+      @media (prefers-reduced-motion: reduce){ .ak-menu, .ak-menu li{ transition-duration:.01s !important; transition-delay:0s !important; transform:none !important; } }
+    `}</style>
     </>
   );
 }
@@ -373,8 +315,10 @@ function Hero({ tweaks }){
       mql.removeEventListener ? mql.removeEventListener("change", update) : mql.removeListener(update);
     };
   },[]);
-  const heroVideo = isMobile ? "/akara/assets/radha-krishna-hero-mobile.mp4" : "/akara/assets/radha-krishna-hero.mp4";
-  const heroGifFallback = "/akara/assets/radha-krishna-hero-mobile.gif";
+  // v2 (2026-12-09): the old files were 23 MB (2880 px) and 30 MB (2560 px) for a 5 s loop.
+  // Now 1.7 MB at 1600 px and 1.2 MB at 720 px; the poster shows at once while it loads.
+  const heroVideo = isMobile ? "/akara/assets/radha-krishna-hero-mobile-v2.mp4" : "/akara/assets/radha-krishna-hero-v2.mp4";
+  const heroPoster = isMobile ? "/akara/assets/radha-krishna-hero-mobile-poster.webp" : "/akara/assets/radha-krishna-hero-poster.webp";
 
   // Live panchang — recomputed every 60s. null until astronomy-engine loads.
   const [panchang, setPanchang] = nhS(null);
@@ -463,15 +407,16 @@ function Hero({ tweaks }){
         }}>
           <video ref={videoRef}
             key={isMobile ? "hero-mobile" : "hero-desktop"}
-            autoPlay muted loop playsInline preload="auto" disableRemotePlayback
+            autoPlay muted loop playsInline preload="auto" disableRemotePlayback poster={heroPoster}
             style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition: isMobile ? "center 40%" : "center 30%" }}
             onError={(e)=>{
-              // Fallback: swap in the animated GIF if the mp4 can't play (iOS Safari low-power / codec)
+              // Fallback: keep the still poster if the mp4 can't play (iOS Safari low-power / codec).
+              // (Was an 8.7 MB GIF.)
               const v = e.currentTarget;
               if(v && !v.dataset.fallback){
                 v.dataset.fallback = "1";
                 const img = document.createElement("img");
-                img.src = heroGifFallback;
+                img.src = heroPoster;
                 img.alt = "";
                 img.style.cssText = "width:100%;height:100%;object-fit:cover;object-position:" + (isMobile ? "center 40%" : "center 30%") + ";";
                 v.replaceWith(img);
@@ -541,7 +486,7 @@ function Hero({ tweaks }){
           </p>
           <div className="fade-in hero-ctas" style={{ marginTop:36, display:"flex", gap:12, flexWrap:"wrap", justifyContent:"center", animationDelay:"2s" }}>
             <MagButton primary href="#wallpapers" onClick={(e)=>{e.preventDefault(); document.getElementById('wallpapers')?.scrollIntoView({behavior:'smooth'});}}>Explore Art</MagButton>
-            <MagButton href="#shop" onClick={(e)=>{e.preventDefault(); document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>Shop · objects &amp; prints</MagButton>
+            <MagButton href="/shop">Shop · objects &amp; prints</MagButton>
             <MagButton href="#music" onClick={(e)=>{e.preventDefault(); document.getElementById('music')?.scrollIntoView({behavior:'smooth'});}}>Listen · {pad2(counts.tr)} tracks ▶</MagButton>
           </div>
         </div>

@@ -166,7 +166,8 @@ function App(){
         <ShopSection tweaks={v}/>
         <MusicSection/>
         <StorySection/>
-        <SocialsStrip/>
+        {/* The Edition (SocialsStrip) left the home page on 2026-12-09: it lives on /artifacts now
+            and still opens here at /#socials-page. */}
       </main>
       <Footer/>
 
