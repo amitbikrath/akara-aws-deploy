@@ -25,3 +25,8 @@ Row format:
 | 11 | Uploads over 10 MB go in chunks joined in the page | Reel upload over 10 MB failed in Chrome | home:.claude/docs/chrome-tools.md#10 MB per call | — |
 | 12 | Pinterest product tag: "Use a link" | Pinterest steps were buried in the X note | home:.claude/skills/pinterest-pin/SKILL.md#Use a link | — |
 | 13 | "Pune" goes on website pages only, never on a product | "Pune" was put on the poster | project:CLAUDE.md#never on a product | — |
+| 14 | The owner must not be the fact checker | Owner found 13 wrong claims; the second check was also from memory | akara:scripts/facts_check.py | akara@a98d1c1 |
+| 15 | Look at every art edge before the owner sees a preview | Nose cut by the crop on frame 15; grey bands on frame 14 | akara:scripts/stotra_closeups.py | akara@a98d1c1 |
+| 16 | Build carousel and page from one data file, never hand-copy | deck.html and rudrashtakam.html were one-off copies | akara:scripts/stotra_build.py#--check | akara@a98d1c1 |
+| 17 | Search every art store before asking for new art | Best Shiva art was in T Shirt Printing originals; the owner had to hint | akara:scripts/stotra_art_search.py#PRINT | akara@a98d1c1 |
+| 18 | One retro for the whole run; each lesson lands as a check | 5 overlapping retros; fixes in 4 repos, one unpushed | akara:scripts/lessons_check.py | akara@a98d1c1 |
