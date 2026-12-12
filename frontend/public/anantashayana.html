@@ -96,6 +96,14 @@
   gtag('config', 'G-BQEB260FD7');
 </script>
 <script async src="/akara/ak-track.js"></script>
+<script>
+/* Art guard: no right-click "Save image", no drag-out, no long-press menu on pictures.
+   Stops casual saving only (a screenshot still works). Download buttons are not touched. */
+(function(){var st=document.createElement('style');st.textContent='img,picture,video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}';document.head.appendChild(st);
+function onArt(e){var t=e.target;return t&&t.closest&&t.closest('img,picture,video')}
+document.addEventListener('contextmenu',function(e){if(onArt(e))e.preventDefault()});
+document.addEventListener('dragstart',function(e){if(onArt(e))e.preventDefault()});})();
+</script>
 </head>
 <body>
 <div class="wrap">
