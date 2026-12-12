@@ -30,3 +30,10 @@ Row format:
 | 16 | Build carousel and page from one data file, never hand-copy | deck.html and rudrashtakam.html were one-off copies | akara:scripts/stotra_build.py#--check | akara@a98d1c1 |
 | 17 | Search every art store before asking for new art | Best Shiva art was in T Shirt Printing originals; the owner had to hint | akara:scripts/stotra_art_search.py#PRINT | akara@a98d1c1 |
 | 18 | One retro for the whole run; each lesson lands as a check | 5 overlapping retros; fixes in 4 repos, one unpushed | akara:scripts/lessons_check.py | akara@a98d1c1 |
+| 19 | Trace every figure in the art to a dhyāna line before G1 | SAB 2026-12: Midjourney added a mongoose; it stayed in the main art 3 days until the owner saw it | home:.claude/skills/stotra-post/SKILL.md#Iconography trace | — |
+| 20 | GPT/Higgsfield need the owner's yes and a reason; Midjourney needs no ask | SAB 2026-12-12: GPT and Higgsfield credits spent without asking | home:.claude/skills/stotra-post/SKILL.md#Midjourney is flat-fee | — |
+| 21 | Build every deck from work.json so the close-ups run | SAB: 12 hand-built decks; owner found cut faces, a cropped pot, random numbering | home:.claude/skills/stotra-post/SKILL.md#Build every deck from work.json | — |
+| 22 | A face looking left sits on the right; masks curve around faces | SAB: owner moved L3, D2, D6 and others by hand review | home:.claude/skills/stotra-post/SKILL.md#a face looking left sits on the right | — |
+| 23 | Post copy and replies are fact rows too | SAB X reply said "Lakṣmī comes to stay"; verse 32 says "gains great Lakṣmī" | home:.claude/skills/stotra-post/SKILL.md#Every claim in post copy and replies | — |
+| 24 | Pick the post time from akara-analytics, not a guess | SAB: 9 AM guessed; 631 tweets showed 12 PM best | home:.claude/skills/stotra-post/SKILL.md#akara-analytics | — |
+| 25 | One work's draft must not block other ships | A stale SAB deck failed check.sh; the Kāla Bhairava track waited ~12 h | akara:scripts/check.sh#page_public | akara@7345943 |
