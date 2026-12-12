@@ -8,6 +8,21 @@
 <meta property="og:title" content="AKARA Shop — Devotional art to wear and to live with">
 <meta property="og:description" content="Tees, hoodies, wall art and desk mats with Hindu deities. Free shipping across India.">
 <meta property="og:image" content="https://cdn.shopify.com/s/files/1/0666/2209/5434/files/SM_01_man_front_v2.jpg?width=1200">
+<link rel="canonical" href="https://www.akara.studio/shop">
+<script>/* Product URLs (/shop/{handle}, /products/{handle}) name themselves as canonical before any other script runs. */
+(function(){var m=location.pathname.match(/^\/(?:shop|products)\/([^\/?#]+)\/?$/);if(m){document.querySelector('link[rel="canonical"]').href="https://www.akara.studio/shop/"+m[1];}})();</script>
+<meta property="og:url" content="https://www.akara.studio/shop">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AKARA">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"OnlineStore","name":"AKARA","url":"https://www.akara.studio/shop",
+ "description":"Devotional Hindu art on oversized tees, hoodies, wall art and desk mats. Printed to order in India. Free shipping across India.",
+ "logo":"https://www.akara.studio/akara/shop-v3/brand/apple-touch-180.png",
+ "parentOrganization":{"@type":"Organization","name":"Akara","url":"https://www.akara.studio/"},
+ "address":{"@type":"PostalAddress","addressLocality":"Pune","addressRegion":"Maharashtra","addressCountry":"IN"},
+ "sameAs":["https://www.instagram.com/akaraxstudio/","https://x.com/Akara__1"]}
+</script>
 <meta name="theme-color" content="#ECECEC" id="themeColor">
 <link rel="preconnect" href="https://cdn.shopify.com"><link rel="preconnect" href="https://srfvqf-tj.myshopify.com" crossorigin>
 <link rel="preload" as="image" fetchpriority="high" imagesrcset="https://cdn.shopify.com/s/files/1/0666/2209/5434/files/SM_01_man_front_v2.jpg?width=600 600w, https://cdn.shopify.com/s/files/1/0666/2209/5434/files/SM_01_man_front_v2.jpg?width=900 900w, https://cdn.shopify.com/s/files/1/0666/2209/5434/files/SM_01_man_front_v2.jpg?width=1400 1400w" imagesizes="(max-width:700px) 300px, 50vw">
@@ -504,7 +519,16 @@ async function loadProducts(){
   st.products=keep();
   /* An empty US shelf falls back to India without saving the choice (same as the live shop). */
   if(store==="US"&&!st.products.length&&!st.failed){ st.region="IN"; toast("The USA shop is empty right now. Showing India."); chrome(); return loadProducts(); }
-  st.loaded=true; st.complete=true; refreshCart(); render();
+  st.loaded=true; st.complete=true; refreshCart(); render(); listLD();
+}
+/* ItemList JSON-LD of the shelf, so search engines see every product URL on /shop. */
+function listLD(){
+  const old=document.getElementById("ld-list"); if(old) old.remove();
+  if(!st.products.length) return;
+  const s=document.createElement("script"); s.type="application/ld+json"; s.id="ld-list";
+  s.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList",name:"AKARA Shop",numberOfItems:st.products.length,
+    itemListElement:st.products.slice(0,100).map((p,i)=>({"@type":"ListItem",position:i+1,url:productURL(p.handle),name:p.fullName}))}).replace(/</g,"\\u003c");
+  document.head.appendChild(s);
 }
 function splitTitle(t){const m=String(t).split(" | ");return{name:m[0],sub:m.slice(1).join(" · ")};}
 function mapP(n){

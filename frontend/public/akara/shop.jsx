@@ -279,7 +279,7 @@ function ShopSection({ tweaks }){
     }}>
       <div ref={bgRef} style={{
         position:"absolute", inset:"-10% 0",
-        backgroundImage:"url(/akara/assets/shop-backdrop.png)",
+        backgroundImage:"url(/akara/assets/shop-backdrop.webp)",
         backgroundSize:"cover", backgroundPosition:"center",
         willChange:"transform",
       }}/>

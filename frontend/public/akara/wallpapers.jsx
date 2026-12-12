@@ -109,7 +109,7 @@ function WallpapersSection({ tweaks }){
       {/* handoff blur moment */}
       <div aria-hidden style={{
         position:"absolute", top:-120, left:0, right:0, height:240,
-        backgroundImage:"url(/akara/assets/handoff-blur.png)",
+        backgroundImage:"url(/akara/assets/handoff-blur.webp)",
         backgroundSize:"cover", backgroundPosition:"center",
         opacity:.28, filter:"blur(6px)",
         maskImage:"linear-gradient(180deg, #000 0%, transparent 100%)",

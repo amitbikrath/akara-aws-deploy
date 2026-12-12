@@ -217,7 +217,7 @@ function TopNav(){
       display:"grid", gridTemplateColumns:"auto 1fr auto", alignItems:"center", gap:32,
     }}>
       <a href="#" onClick={(e)=>{e.preventDefault(); window.scrollTo({top:0, behavior:"smooth"});}} style={{ display:"flex", alignItems:"center", gap:12 }}>
-        <img src="/akara/assets/akara-icon-round.png" alt="Akara" style={{ width: scrolled?28:34, height: scrolled?28:34, transition:"all .4s var(--ease)" }}/>
+        <img src="/akara/assets/akara-icon-round-144.png" alt="Akara" style={{ width: scrolled?28:34, height: scrolled?28:34, transition:"all .4s var(--ease)" }}/>
         <div style={{ display:"flex", flexDirection:"column", lineHeight:1 }}>
           <span className="display brand-txt" style={{ fontSize: scrolled?20:24, fontStyle:"italic" }}>Akara</span>
           <span className="mono brand-sub" style={{ fontSize:9, letterSpacing:".3em", color:"var(--ice-muted)", textTransform:"uppercase", marginTop:3 }}>Sanatani · Studio</span>

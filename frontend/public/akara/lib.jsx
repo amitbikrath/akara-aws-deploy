@@ -228,9 +228,9 @@ const WP_STYLES = ["Painterly","Ghiblish","Whitish","Stone Shrine","Neon Bhakti"
 const WP_DEITIES = ["Shiva","Krishna","Saraswati","Ganesha","Durga","Hanuman","Lakshmi","Kali","Rama","Yantra"];
 
 const SHOP_ITEMS = [
-  { id:"s-clothing", name:"Clothing",      lead:"Printed to order", sub:"Supima · Cotton · Unisex", video:"/akara/assets/shop-clothing.mp4",  img:"/akara/assets/shop-clothing-sm.png",  tint:"#d08a70", href:"/shop?aisle=clothing", aisle:"clothing" },
-  { id:"s-prints",   name:"Fine Prints",   lead:"Giclée on cotton",  sub:"A2 · A3 · Editions",       video:"/akara/assets/shop-prints.mp4",    img:"/akara/assets/shop-prints-sm.png",     tint:"#e4b37a", href:"/shop?aisle=prints",   aisle:"prints" },
-  { id:"s-merch",    name:"Merchandise",   lead:"Objects for living",sub:"Brass · Ceramic · Wood",   video:"/akara/assets/shop-merch.mp4",     img:"/akara/assets/shop-merch-sm.png",      tint:"#8fb5d6", href:"/shop?aisle=merch",    aisle:"merch" },
+  { id:"s-clothing", name:"Clothing",      lead:"Printed to order", sub:"Supima · Cotton · Unisex", video:"/akara/assets/shop-clothing-v2.mp4",  img:"/akara/assets/shop-clothing-sm.webp",  tint:"#d08a70", href:"/shop?aisle=clothing", aisle:"clothing" },
+  { id:"s-prints",   name:"Fine Prints",   lead:"Giclée on cotton",  sub:"A2 · A3 · Editions",       video:"/akara/assets/shop-prints-v2.mp4",    img:"/akara/assets/shop-prints-sm.webp",     tint:"#e4b37a", href:"/shop?aisle=prints",   aisle:"prints" },
+  { id:"s-merch",    name:"Merchandise",   lead:"Objects for living",sub:"Brass · Ceramic · Wood",   video:"/akara/assets/shop-merch-v2.mp4",     img:"/akara/assets/shop-merch-sm.webp",      tint:"#8fb5d6", href:"/shop?aisle=merch",    aisle:"merch" },
 ];
 
 // ── Shopify Storefront (2026-09-06) ─────────────────────────────────────────
@@ -304,6 +304,7 @@ const TRACKS = [
   _akTrack("om-gan-ganapataye",       { title:"Oṃ Gaṃ Gaṇapataye Namo Namaḥ", invokes:"Ganesha",  mood:"Beginning",   occasion:"Before any work",     element:"Earth", durSec:224 }),
   _akTrack("premsagar",               { title:"Premasāgara",                  invokes:"Shiva · Pārvatī", mood:"Longing", occasion:"Monday · Dusk",    element:"Water", durSec:252 }),
   _akTrack("shankar-albele",          { title:"Śaṅkara Albele",               invokes:"Shiva",    mood:"Stillness",   occasion:"Monday · Pre-dawn",   element:"Space", durSec:148 }),
+  _akTrack("kala-bhairava-ashtakam",  { title:"Kālabhairavāṣṭakam",           invokes:"Kāla Bhairava", mood:"Fearlessness", occasion:"Kālāṣṭamī · Night", element:"Fire", durSec:212 }),
   _akTrack("shishu-rama",             { title:"Śiśurāma Vibhor Akhilaṃ Lalitam", invokes:"Rama", mood:"Tenderness", occasion:"Navami · Lullaby", element:"Light", durSec:227 }),
   _akTrack("jai-shri-ram",            { title:"Jaya Śrī Rāma",                invokes:"Rama",     mood:"Resolve",     occasion:"Navami · Morning",    element:"Light", durSec:179 }),
   _akTrack("kah-sah",                 { title:"Kaḥ Saḥ?",                     invokes:"Hanuman",  mood:"Fury",        occasion:"Tuesday · Strength",  element:"Air",   durSec:293 }),

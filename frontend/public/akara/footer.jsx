@@ -30,7 +30,7 @@ function Footer(){
       {/* banner sky — pilgrimage */}
       <div ref={bgRef} style={{
         position:"absolute", top:-40, left:0, right:0, height:520,
-        backgroundImage:"url(/akara/assets/footer-banner.png)",
+        backgroundImage:"url(/akara/assets/footer-banner.webp)",
         backgroundSize:"cover", backgroundPosition:"center 30%",
         willChange:"transform",
         maskImage:"linear-gradient(180deg, #000 0%, #000 50%, transparent 100%)",
@@ -93,7 +93,7 @@ function Footer(){
         <div className="footer-cols" style={{ display:"grid", gridTemplateColumns:"1.5fr 1fr 1fr 1fr", gap:48, paddingBottom:56, borderBottom:"1px solid rgba(255,255,255,.08)" }}>
           <div>
             <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:18 }}>
-              <img src="/akara/assets/akara-icon-round.png" alt="" style={{ width:36, height:36 }}/>
+              <img src="/akara/assets/akara-icon-round-144.png" alt="" style={{ width:36, height:36 }}/>
               <span className="display" style={{ fontSize:32, fontStyle:"italic" }}>Akara</span>
             </div>
             <p style={{ color:"var(--ice-muted)", fontSize:14, lineHeight:1.6, maxWidth:320, fontWeight:300 }}>

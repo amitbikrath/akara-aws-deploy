@@ -51,6 +51,11 @@ newtype() {
     *.json) echo "application/json|no-cache" ;;
     *.xml) echo "application/xml|no-cache" ;;
     *.css) echo "text/css; charset=utf-8|public, max-age=300" ;;
+    # akara/assets files get a NEW name when they change (e.g. -v2), so browsers may keep them a year.
+    akara/assets/*.webp) echo "image/webp|public, max-age=31536000, immutable" ;;
+    akara/assets/*.png) echo "image/png|public, max-age=31536000, immutable" ;;
+    akara/assets/*.jpg) echo "image/jpeg|public, max-age=31536000, immutable" ;;
+    akara/assets/*.mp4) echo "video/mp4|public, max-age=31536000, immutable" ;;
     *.webp) echo "image/webp|public, max-age=300" ;;
     *.jpg|*.jpeg) echo "image/jpeg|public, max-age=300" ;;
     *.png) echo "image/png|public, max-age=300" ;;

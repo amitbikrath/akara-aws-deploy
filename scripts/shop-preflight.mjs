@@ -31,6 +31,8 @@ const lib = fs.readFileSync(libFile, 'utf8');
 const js = [...proto.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];
 const TOKEN = (lib.match(/AKARA_SHOPIFY = \{[\s\S]*?token: "([0-9a-f]{32})"/) || [])[1];
 const DOMAIN = (lib.match(/domain: "([a-z0-9-]+\.myshopify\.com)"/) || [])[1];
+// Since 2026-12-12 shop.akara.studio is the store's primary domain: checkout and Shopify pages live there.
+const STORE_HOST = 'shop.akara.studio';
 const VERSION = (lib.match(/AKARA_SHOPIFY = \{[\s\S]*?version: "([0-9-]+)"/) || [])[1];
 
 // ───────────── 1. Static: the design agrees with the live shop ─────────────
@@ -108,7 +110,7 @@ await step('cart + checkout', async () => {
     check(r.cart && !r.userErrors.length && !r.warnings.length, `${C}: cartCreate (same mutation as the design)`, r.userErrors.concat(r.warnings).map(e => e.code).join(','));
     check(r.cart && r.cart.attributes.some(a => a.key === 'utm_source' && a.value === 'preflight'), `${C}: UTM cart attribute kept`);
     const host = new URL(r.cart.checkoutUrl).host;
-    check(host === DOMAIN, `${C}: checkout stays on Shopify's own domain (Razorpay runs there)`, host);
+    check(host === STORE_HOST, `${C}: checkout is on the store's primary domain (Razorpay runs there)`, host);
     const u = new URL(r.cart.checkoutUrl); u.searchParams.set('utm_source', 'preflight');
     const g = await fetch(u, { redirect: 'manual' });
     const loc = g.headers.get('location') || '';
@@ -145,7 +147,7 @@ await step('live urls', async () => {
   for (const pth of ['shipping-policy', 'refund-policy', 'privacy-policy', 'terms-of-service']) {
     const p = await fetch(`https://${DOMAIN}/policies/${pth}`); check(p.ok, `policy page ${pth}`);
   }
-  const pg = await fetch(`https://${DOMAIN}/products/${h}`, { redirect: 'manual' });
+  const pg = await fetch(`https://${STORE_HOST}/products/${h}`, { redirect: 'manual' });
   check(pg.status === 200, 'Shopify product page (Judge.me review form) opens without a redirect loop', String(pg.status));
   for (const f of ['css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Tiro+Devanagari+Sanskrit&display=swap']) {
     const g = await fetch('https://fonts.googleapis.com/' + f); check(g.ok, 'Google Fonts stylesheet loads');
@@ -186,13 +188,13 @@ else {
       if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text);
       if (m.method === 'Fetch.requestPaused') {
         const u = m.params.request.url;
-        if (/myshopify\.com\/cart\/c\//.test(u)) { navs.push(u); send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'Aborted' }); }
+        if (/(myshopify\.com|shop\.akara\.studio)\/cart\/c\//.test(u)) { navs.push(u); send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'Aborted' }); }
         else if (block && block.test(u)) send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'ConnectionRefused' });
         else send('Fetch.continueRequest', { requestId: m.params.requestId });
       }
     });
     await send('Page.enable'); await send('Runtime.enable');
-    await send('Fetch.enable', { patterns: [{ urlPattern: '*myshopify.com*' }] });
+    await send('Fetch.enable', { patterns: [{ urlPattern: '*myshopify.com*' }, { urlPattern: '*shop.akara.studio/cart/*' }] });
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     // Spy on analytics: the page calls window.akTrack when it exists (on akara.studio ak-track.js provides it).
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__ev=[];window.akTrack=function(n,p){window.__ev.push([n,p&&p.currency,p&&p.value])};` });
@@ -264,7 +266,7 @@ else {
     await ev('document.querySelector("#checkout").click();true');
     for (let t = 0; t < 40 && !navs.length; t++) await sleep(250);
     const nav = navs[0] ? new URL(navs[0]) : null;
-    check(nav && nav.host === DOMAIN, 'Checkout goes to Shopify checkout', nav ? nav.host : 'no navigation');
+    check(nav && nav.host === STORE_HOST, 'Checkout goes to Shopify checkout', nav ? nav.host : 'no navigation');
     check(nav && nav.searchParams.get('utm_source') === 'preflight' && nav.searchParams.get('fbclid') === 'pf123', 'utm_* and fbclid ride on the checkout link (Meta ties sales to ads)');
     check(await ev('window.__ev.some(e=>e[0]==="begin_checkout"&&e[1]==="INR")'), 'begin_checkout sent in INR');
 

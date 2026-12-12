@@ -11,4 +11,11 @@ echo "lambdas ok: $(ls lambdas/*/index.js | wc -l | tr -d ' ') index.js files pa
 python3 -I scripts/check_sanskrit.py $(grep -v '^#' content/sanskrit/pages.txt)
 python3 -I scripts/lessons_check.py
 # Stotra carousels and pages are built from posts/<work>/work.json: hand edits to the output fail here.
-for w in ../posts/*/work.json; do [ -f "$w" ] && python3 -I scripts/stotra_build.py "$w" --check; done
+# Only works already published on the site (frontend/public/<slug>.html) gate a ship.
+# A work still being drafted in another session (no page yet) must not block unrelated uploads.
+for w in ../posts/*/work.json; do
+  [ -f "$w" ] || continue
+  slug=$(basename "$(dirname "$w")")
+  [ -f "frontend/public/$slug.html" ] || { echo "stotra_build: $slug skipped (no page on the site yet)"; continue; }
+  python3 -I scripts/stotra_build.py "$w" --check
+done
