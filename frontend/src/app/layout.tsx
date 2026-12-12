@@ -92,7 +92,7 @@ const AUTH_CONFIG =
 export const metadata: Metadata = {
   title: 'Akara — Awaken the Inner Sanatani',
   description: 'Sacred art for your screen — calm, cinematic, and rooted in dharma.',
-  icons: { icon: '/akara/assets/akara-icon-round.png' },
+  icons: { icon: '/akara/assets/akara-icon-round-144.png' },
   openGraph: {
     title: 'Akara — Awaken the Inner Sanatani',
     description: 'Sacred art for your screen — calm, cinematic, and rooted in dharma.',
@@ -105,8 +105,24 @@ export const metadata: Metadata = {
     description: 'Sacred art for your screen — calm, cinematic, and rooted in dharma.',
     images: ['https://www.akara.studio/akara/assets/akara-banner.png'],
   },
+  metadataBase: new URL('https://www.akara.studio'),
+  alternates: { canonical: 'https://www.akara.studio/' },
   other: { 'p:domain_verify': '8d0c230707a61a448c9ac709ac1f6ada' },
 };
+
+// Organization + WebSite labels for search engines (the home page says who Akara is).
+const SITE_LD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': 'https://www.akara.studio/#org', name: 'Akara', url: 'https://www.akara.studio/',
+      logo: 'https://www.akara.studio/akara/assets/akara-icon-round.png',
+      description: 'Devotional art studio in Pune: Hindu deity art as wallpapers, prints, wall art, apparel and songs.',
+      address: { '@type': 'PostalAddress', addressLocality: 'Pune', addressRegion: 'Maharashtra', addressCountry: 'IN' },
+      sameAs: ['https://www.instagram.com/akaraxstudio/', 'https://x.com/Akara__1'] },
+    { '@type': 'WebSite', '@id': 'https://www.akara.studio/#site', name: 'Akara', url: 'https://www.akara.studio/',
+      publisher: { '@id': 'https://www.akara.studio/#org' } },
+  ],
+}).replace(/</g, '\\u003c');
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -119,6 +135,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: siteCss }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT_RESCUE }} />
         <script dangerouslySetInnerHTML={{ __html: AUTH_CONFIG }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_LD }} />
       </head>
       <body>
         {children}
