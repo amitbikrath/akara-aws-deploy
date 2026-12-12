@@ -71,7 +71,8 @@ body:not([data-script=sa]) .sa{font-family:var(--dev)}
 
 /* art stage */
 .stage{position:fixed;z-index:3;left:0;top:0;width:var(--stage);height:100vh;height:100lvh;overflow:hidden;background:var(--bg);contain:strict}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity,transform}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity,transform;pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+.stage{-webkit-touch-callout:none;user-select:none}
 .stage img.on{opacity:1}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stage .fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 66%,var(--bg))}
@@ -333,6 +334,13 @@ body[data-script=ta] .leaf:last-child .cover-dev,body[data-script=kn] .leaf:last
 <div class="toast" id="toast"></div>
 
 <script src="/akara/swarnakarshana-bhairava/seal.js"></script>
+<script>
+/* Art guard: no right-click "Save image", no drag-out, no long-press menu on the art.
+   This stops casual saving only; a screenshot can still copy what is on screen. */
+(function(){function onArt(e){var t=e.target;return t&&t.closest&&t.closest('.stage,.seal,img')}
+document.addEventListener('contextmenu',function(e){if(onArt(e))e.preventDefault()});
+document.addEventListener('dragstart',function(e){if(onArt(e))e.preventDefault()});})();
+</script>
 <script>
 (function(){
   'use strict';
