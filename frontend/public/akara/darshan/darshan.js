@@ -2,6 +2,16 @@
 // /darshan/{facet} page. Filters live in a left rail (a slide-out drawer on
 // phones). Data: window.DARSHAN (data.js), window.DARSHAN_SHOP (prints.js),
 // /api/catalog. Downloads: /api/darshan/download (fingerprinted, signed-in).
+// Art guard: no right-click "Save image", no drag-out, no long-press menu on pictures.
+// Stops casual saving only (a screenshot still works). Members download through the Download button.
+(function(){
+  var st=document.createElement('style');
+  st.textContent='img,picture,video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}';
+  document.head.appendChild(st);
+  function onArt(e){var t=e.target;return t&&t.closest&&t.closest('img,picture,video,.pic,.lb,.viewer')}
+  document.addEventListener('contextmenu',function(e){if(onArt(e))e.preventDefault()});
+  document.addEventListener('dragstart',function(e){if(onArt(e))e.preventDefault()});
+})();
 (function(){
   var D = window.DARSHAN, $ = function(s){ return document.querySelector(s); };
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
