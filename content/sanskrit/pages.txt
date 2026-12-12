@@ -1,3 +1,4 @@
 # Site pages whose Sanskrit must match content/sanskrit sources. check.sh runs check_sanskrit.py on these.
 # Add a page here once its source text is in this folder.
 frontend/public/rudrashtakam.html
+frontend/public/swarnakarshana-bhairava.html

@@ -17,5 +17,7 @@ for w in ../posts/*/work.json; do
   [ -f "$w" ] || continue
   slug=$(basename "$(dirname "$w")")
   [ -f "frontend/public/$slug.html" ] || { echo "stotra_build: $slug skipped (no page on the site yet)"; continue; }
+  # "page_public": false: work.json is a draft and does not build the site page (that page has its own builder).
+  grep -q '"page_public": *false' "$w" && { echo "stotra_build: $slug skipped (work.json is a draft, page_public false)"; continue; }
   python3 -I scripts/stotra_build.py "$w" --check
 done
