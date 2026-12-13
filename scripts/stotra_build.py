@@ -13,6 +13,7 @@ Templates: akara/content/stotra/templates/{deck,page}.html.
 Frame kinds in work.json:
   "verse": built from fields (kick, num, dev lines, iast, meaning, deeper; optional
            "refrain": lines of a repeated last line, shown in the accent colour under the verse).
+"layout" (optional, per frame or per set): extra class on the deck frame, styled by deck_css (e.g. "mist").
 "deck_css" / "page_css" (optional): extra CSS for this work's deck / page only (shared templates stay unchanged).
 Art: "file" is the master the fact ledger names (ICON rows); optional "src" is a smaller
 copy of the same picture for the deck (e.g. "deck/<id>.jpg"), so 4K masters render fast.
@@ -74,7 +75,7 @@ def frame_for(f, s):
         return f
     o = (f.get('set') or {}).get(s, {})
     g = dict(f, theme='night' if s == 'dark' else 'paper', art={**f['art'], **o.get('art', {})})
-    for k in ('flip', 'bleed', 'style'):
+    for k in ('flip', 'bleed', 'style', 'layout'):
         if k in o:
             g[k] = o[k]
     return g
@@ -85,7 +86,7 @@ def deck_name(s):
 
 
 def deck_frame(f, n, total):
-    cls = ['frame', f['theme']] + (['flip'] if f.get('flip') else []) + (['bleed'] if f.get('bleed') else [])
+    cls = ['frame', f['theme']] + (['flip'] if f.get('flip') else []) + (['bleed'] if f.get('bleed') else []) + ([f['layout']] if f.get('layout') else [])
     a = f['art']
     if f['kind'] == 'verse':
         v = f['verse']
