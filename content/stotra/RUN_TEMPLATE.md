@@ -18,13 +18,13 @@ A stage without a proof line is not done.
 | 0 | Read LESSONS.md, write RUN.md | | |
 | 1 | Source text | | `check_sanskrit.py` → `0 not in source` |
 | 2 | FACTS.md + fresh checker | | `facts_check.py` → `facts ok` |
-| 3 | Art pick sheet + fault notes | | `stotra_art_search.py` list; **G1** owner pick: |
+| 3 | Art pick sheet + fault notes + ICON rows | | `stotra_art_search.py` list; **G1** owner pick: · sets (mixed, or dark + light): |
 | 4 | Frames + seal | | `stotra_build.py --check`, `stotra_render.sh`, art sync `0 out of sync`, `stotra_closeups.py`; **G2** owner yes: |
 | 5a | Poster (side session) | | `wallart_us.py verify` |
 | 5b | Reel (side session) | | `check_reel.py` |
 | 5c | Web page (side session) | | `ship.sh --verify` |
 | 6 | Product live | | **G3** owner yes: · URL 200: |
-| 7 | Posts | | **G4** owner yes per post · live URLs: |
+| 7 | Posts | | `facts_check.py` (Facts: lines) · `best_post_time.py` hour: · **G4** owner yes per post · live URLs: |
 | 8 | IG product tags | | Meta catalog item: |
 | 9 | Retro | | `lessons_check.py` → `lessons ok`; new rows: |
 

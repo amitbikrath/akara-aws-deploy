@@ -16,6 +16,12 @@ Frame kinds in work.json:
            {{n}} and {{N}} become this frame's number and the frame count.
 Verse Devanagari must still come from content/sanskrit/<work>.sa.txt:
 check_sanskrit.py checks both outputs in check.sh.
+
+"sets" (required, the owner's answer at G1): ["mixed"] builds one deck.html where each
+frame keeps its own "theme". ["dark", "light"] builds deck-dark.html (every frame night)
+and deck-light.html (every frame paper). A frame may change per set with
+"set": {"dark": {"art": {...}, "flip": true, "bleed": false, "style": "--acc:#c8a15a"}}.
+The web page always uses each frame's own "theme".
 """
 import json, os, shutil, sys, urllib.parse
 
@@ -52,6 +58,28 @@ def fill(s, n, total):
     return s.replace('{{n}}', str(n)).replace('{{N}}', str(total))
 
 
+ASK = ('stotra_build: work.json has no "sets". Ask the owner at G1: "One deck with mixed '
+       'night/paper frames, or two full sets, dark and light?" Then write "sets": ["mixed"] '
+       'or "sets": ["dark", "light"] in work.json.')
+SETS = ({'mixed'}, {'dark', 'light'}, {'dark'}, {'light'})
+
+
+def frame_for(f, s):
+    """The frame as it shows in set s: theme forced, per-set overrides merged."""
+    if s == 'mixed':
+        return f
+    o = (f.get('set') or {}).get(s, {})
+    g = dict(f, theme='night' if s == 'dark' else 'paper', art={**f['art'], **o.get('art', {})})
+    for k in ('flip', 'bleed', 'style'):
+        if k in o:
+            g[k] = o[k]
+    return g
+
+
+def deck_name(s):
+    return 'deck.html' if s == 'mixed' else f'deck-{s}.html'
+
+
 def deck_frame(f, n, total):
     cls = ['frame', f['theme']] + (['flip'] if f.get('flip') else []) + (['bleed'] if f.get('bleed') else [])
     a = f['art']
@@ -73,7 +101,7 @@ def deck_frame(f, n, total):
         txt = fill(f['deck'], n, total)
     veil = '<div class="veil"></div>' if a.get('vh') else ''
     return (f'<!-- {n:02d} {f["label"]} -->\n'
-            f'<section class="{" ".join(cls)}" id="f{n}">\n'
+            f'<section class="{" ".join(cls)}" id="f{n}"' + (f' style="{f["style"]}"' if f.get('style') else '') + '>\n'
             f'  <div class="art" style="{art_style(a)}"><img src="art/{a["file"]}">{veil}</div>\n'
             f'  <div class="txt">\n{txt}  </div>\n</section>\n')
 
@@ -107,22 +135,26 @@ def q(s):
 
 
 def build(work):
+    sets = work.get('sets')
+    if not sets or set(sets) not in SETS:
+        sys.exit(ASK)
     frames, total = work['frames'], len(work['frames'])
     w = dict(work['page'])
     w.update(slug=work['slug'], title=work['title'], N=str(total), first_art=frames[0]['art']['id'],
              url=q(f'https://www.akara.studio/{work["slug"]}'))
-    deck = open(os.path.join(TPL, 'deck.html'), encoding='utf-8').read()
+    tpl = open(os.path.join(TPL, 'deck.html'), encoding='utf-8').read()
     page = open(os.path.join(TPL, 'page.html'), encoding='utf-8').read()
-    deck = deck.replace('{{FRAMES}}', '\n'.join(deck_frame(f, i + 1, total) for i, f in enumerate(frames)))
+    decks = {s: tpl.replace('{{FRAMES}}', '\n'.join(deck_frame(frame_for(f, s), i + 1, total) for i, f in enumerate(frames)))
+             for s in sets}
     page = page.replace('{{LEAVES}}', '\n'.join(page_leaf(f, i + 1, total) for i, f in enumerate(frames)))
     for k, v in w.items():
         if isinstance(v, str):
-            deck = deck.replace('{{' + k + '}}', v)
+            decks = {s: d.replace('{{' + k + '}}', v) for s, d in decks.items()}
             page = page.replace('{{' + k + '}}', v)
-    for name, s in (('deck', deck), ('page', page)):
+    for name, s in [(deck_name(k), d) for k, d in decks.items()] + [('page', page)]:
         if '{{' in s:
             sys.exit(f'stotra_build: unfilled token in {name}: ' + s[s.index('{{'):s.index('{{') + 30])
-    return deck, page
+    return decks, page
 
 
 def main():
@@ -131,10 +163,10 @@ def main():
         sys.exit(__doc__)
     path = os.path.abspath(args[0])
     work = json.load(open(path, encoding='utf-8'))
-    deck, page = build(work)
-    outs = {os.path.join(os.path.dirname(path), 'deck.html'): deck,
-            (os.path.join(ROOT, 'frontend', 'public', work['slug'] + '.html') if work.get('page_public', True)
-             else os.path.join(os.path.dirname(path), 'page.html')): page}
+    decks, page = build(work)
+    outs = {os.path.join(os.path.dirname(path), deck_name(k)): d for k, d in decks.items()}
+    outs.update({(os.path.join(ROOT, 'frontend', 'public', work['slug'] + '.html') if work.get('page_public', True)
+             else os.path.join(os.path.dirname(path), 'page.html')): page})
     bad = 0
     if '--check' not in sys.argv:
         ensure_assets(os.path.dirname(path), work['slug'])
@@ -150,7 +182,7 @@ def main():
     if bad:
         sys.exit(1)
     if '--check' in sys.argv:
-        print(f'stotra_build: {work["slug"]} deck + page match work.json')
+        print(f'stotra_build: {work["slug"]} {" + ".join(deck_name(k) for k in decks)} + page match work.json')
 
 
 if __name__ == '__main__':

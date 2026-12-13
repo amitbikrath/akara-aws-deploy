@@ -4,6 +4,7 @@
 Usage: stotra_closeups.py posts/<work>/work.json
 Reads the rendered frames posts/<work>/frames/<slug>-NN.png and writes
 posts/<work>/closeups/fNN.jpg (one per frame) and closeups/all-1.jpg, all-2.jpg (8 frames each).
+With "sets": ["dark", "light"] it does both sets: frames/<slug>-dark-NN.png -> closeups/dark/.
 Each frame sheet stacks, at full size, the art box's:
   1. top band   2. bottom band   3. outer side band (turned flat; the top of the art is on the left)
 The inner side is skipped: it fades into the text. Faces: look at the full frame too.
@@ -11,6 +12,9 @@ Send the sheets with the frames at gate G2. Done when every sheet is checked for
 nose, hand or crown, grey borders, stray marks, fake letters and artist seals. Needs ffmpeg.
 """
 import json, os, re, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from stotra_build import frame_for  # same per-set art box as the deck
 
 W, H, BAND = 1080, 1350, 160
 
@@ -35,11 +39,18 @@ def main():
     wp = os.path.abspath(sys.argv[1])
     work = json.load(open(wp, encoding='utf-8'))
     d = os.path.dirname(wp)
-    out = os.path.join(d, 'closeups')
+    for s in work.get('sets') or ['mixed']:
+        sheet_set(work, d, s)
+
+
+def sheet_set(work, d, s):
+    tag = '' if s == 'mixed' else f'-{s}'
+    out = os.path.join(d, 'closeups', '' if s == 'mixed' else s)
     os.makedirs(out, exist_ok=True)
     sheets = []
     for i, f in enumerate(work['frames'], 1):
-        src = os.path.join(d, 'frames', f'{work["slug"]}-{i:02d}.png')
+        f = frame_for(f, s)
+        src = os.path.join(d, 'frames', f'{work["slug"]}{tag}-{i:02d}.png')
         if not os.path.exists(src):
             sys.exit(f'missing frame {src}: render it first (stotra_render.sh)')
         x0, w, side = box(f)
