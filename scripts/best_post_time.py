@@ -4,8 +4,8 @@
 Usage: best_post_time.py [--day Sun] [--json scan.json]
 Reads DynamoDB akara-analytics (tweetId + snapshotAt; hourOfDay in IST, dayOfWeek Mon=0,
 impressions, likes), keeps each tweet's latest snapshot, and prints median views and likes
-per IST hour, best first. Scanning needs dynamodb:Scan: akara-cloud-deployer has no such
-right, so it runs with the root keys (owner OK each time) or on a saved scan:
+per IST hour, best first. The normal keys can scan (inline policy akara-analytics-read on
+akara-cloud-deployer, 2026-12-13). A saved scan works too:
   aws dynamodb scan --table-name akara-analytics --region us-east-1 --output json > scan.json
 SAB 2026-12: the first pick (9 AM) was a guess; this data said 12-1 PM (2,831 median views).
 """
@@ -30,7 +30,7 @@ def main():
         out = subprocess.run(['aws', 'dynamodb', 'scan', '--table-name', 'akara-analytics',
                               '--region', 'us-east-1', '--output', 'json'], capture_output=True, text=True)
         if out.returncode:
-            sys.exit('best_post_time: scan failed (the deployer keys cannot scan; ask the owner for root keys)\n'
+            sys.exit('best_post_time: scan failed (check the akara-analytics-read policy on akara-cloud-deployer)\n'
                      + out.stderr.strip()[:300])
         raw = json.loads(out.stdout)
     latest = {}
