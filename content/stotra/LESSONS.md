@@ -37,3 +37,10 @@ Row format:
 | 23 | Post copy and replies are fact rows too | SAB X reply said "Lakṣmī comes to stay"; verse 32 says "gains great Lakṣmī" | home:.claude/skills/stotra-post/SKILL.md#Every claim in post copy and replies | — |
 | 24 | Pick the post time from akara-analytics, not a guess | SAB: 9 AM guessed; 631 tweets showed 12 PM best | home:.claude/skills/stotra-post/SKILL.md#akara-analytics | — |
 | 25 | One work's draft must not block other ships | A stale SAB deck failed check.sh; the Kāla Bhairava track waited ~12 h | akara:scripts/check.sh#page_public | akara@7345943 |
+| 26 | Every session on a sacred text loads the skill, also after a summary | SAB: the sessions that built decks v2–v12 loaded stotra-post 0 times and read LESSONS.md 0 times; 10 and 16 context summaries kept the task, not the steps | project:posts/CLAUDE.md#call the Skill tool with `stotra-post` first | — |
+| 27 | Theme sets are the owner's choice at G1; the build stops until it is written | SAB: dark + light sets were asked on day 3; stotra_build could not make them, so every deck after that was hand-built | akara:scripts/stotra_build.py#Ask the owner at G1 | akara@a82a2de |
+| 28 | Each art element is an ICON row, checked | SAB: mongoose 3 days; the taste file even listed it as "correct Kubera" | akara:scripts/facts_check.py#art with no ICON rows | akara@a82a2de |
+| 29 | Each post section names its fact rows | SAB reply invented "Lakṣmī comes to stay" | akara:scripts/facts_check.py#no "Facts:" line | akara@a82a2de |
+| 30 | Post hour comes from a script on our own data | SAB: 9 AM guessed; data said 12–1 PM | akara:scripts/best_post_time.py#akara-analytics | akara@a82a2de |
+| 31 | Paid image calls prompt the owner (permission ask rule) | SAB: 128 Higgsfield generate_image calls (GPT Image 2) with no yes | home:.claude/settings.json#generate_image | — |
+| 32 | Every gate shows the options side by side, with a pick and its reason | Owner asked "show both side by side", "why medium 1?", "where is the dark version?" | home:.claude/skills/stotra-post/SKILL.md#Each ask shows the options side by side | — |
