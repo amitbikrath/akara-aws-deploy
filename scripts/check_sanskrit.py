@@ -5,7 +5,9 @@ Usage: check_sanskrit.py FILE [FILE...]
 Sources: every akara/content/sanskrit/*.txt: published texts (*.sa.txt, with a '# source:' line)
 and allow.txt (titles, mantras, phrases the owner approved).
 Each Devanagari run of 6+ letters in FILE must appear inside a source after normalising
-spaces, danda, digits and anusvara/class-nasal spelling.
+spaces, danda, digits and anusvara/class-nasal spelling. Hindi/Avadhī texts (Tulsīdās) are
+also checked: candrabindu (ँ) reads as anusvara (ं) and nukta letters (ड़ ढ़) read as plain letters,
+because editions print these both ways.
 - NOT IN SOURCE: text no source has (invented, misspelt, or a missing source). Exit 1.
 - SPLIT SANDHI: the source's words with their joins split (परेशं अखण्डं for
   परेशमखण्डं). Printed as a warning; the owner decides which form to use.
@@ -21,8 +23,11 @@ MATRA = {'अ': '', 'आ': 'ा', 'इ': 'ि', 'ई': 'ी', 'उ': 'ु', 'ऊ
 SPLIT = re.compile(r'([ं्])([अआइईउऊएऐओऔ])')
 
 
+HINDI = str.maketrans({'\u0901': '\u0902', '\u093c': None, '\u095c': '\u0921', '\u095d': '\u0922'})  # ँ→ं, drop nukta, ड़→ड, ढ़→ढ
+
+
 def norm(s):
-    s = re.sub(r'[\s‌‍।॥०-९]', '', s)
+    s = re.sub(r'[\s‌‍।॥०-९]', '', s).translate(HINDI)
     return NASAL.sub('ं', s)
 
 
