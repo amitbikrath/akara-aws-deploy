@@ -26,7 +26,7 @@ body{font-family:'Cormorant Garamond',Georgia,serif}
 html{scroll-snap-type:y mandatory}
 #stage{position:fixed;inset:0;z-index:0;pointer-events:none}
 #stage canvas,#stage video{position:absolute;left:66%;top:0;height:100vh;width:calc(100vh*1009/1800);transform:translateX(-50%);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 5%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 5%,#000 93%,transparent);mask-composite:intersect}
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(transparent,#000 5%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(transparent,#000 5%,#000 93%,transparent);mask-composite:intersect}
 #stage video#morph{transition:none}
 #stage video{opacity:0;transition:opacity 1.2s var(--ease-out)}
 #stage video.on{opacity:1}
@@ -134,9 +134,13 @@ const PH=matchMedia('(max-aspect-ratio:6/5)');
 function fit(){const pn=document.getElementById('panel'), H=innerHeight, W=innerWidth; let mx=0;
  cards.forEach(c=>{const f=c.firstElementChild;f.style.transform='';f.style.transformOrigin=PH.matches?'50% 100%':'50% 50%';
   const h=f.scrollHeight+20;
-  if(PH.matches){const full=Math.min(W*1800/1009,H), ph=Math.max(H*.58,Math.min(full,H-h)), room=H-ph*.9, s=h>room?Math.max(.8,room/h):1;
-    c._ph=Math.round(ph); f.style.transform=s<1?`scale(${s.toFixed(3)})`:'';}
+  if(PH.matches){c._hh=h;}
   else {const avail=pn.clientHeight-40, s=h>avail?Math.max(.85,avail/h):1; f.style.transform=s<1?`scale(${s.toFixed(3)})`:'';} });
+ if(PH.matches){
+  // the 8 verses share one painting height (no wobble between verses); intro, dohā and closing get their own
+  const full=Math.min(W*1800/1009,H), vh=Math.max(...cards.slice(1,9).map(c=>c._hh));
+  cards.forEach((c,i)=>{const h=(i>=1&&i<=8)?vh:c._hh, s=Math.max(.85,Math.min(1,(H-8-H*.58)/h)), ph=Math.min(full,H-8-h*s);
+    c._ph=Math.round(ph); const f=c.firstElementChild; f.style.transform=s<1?`scale(${s.toFixed(3)})`:'';});}
  setPH();}
 function setPH(){if(shown>=0&&PH.matches)document.documentElement.style.setProperty('--ph',cards[shown]._ph+'px');}
 // phone: tap the painting to see it large without the text; tap again to bring the text back
