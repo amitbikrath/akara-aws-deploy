@@ -23,6 +23,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--paper);color:var(--ink)}
 body{font-family:'Cormorant Garamond',Georgia,serif}
+html{scroll-snap-type:y mandatory}
 #stage{position:fixed;inset:0;z-index:0;pointer-events:none}
 #stage canvas,#stage video{position:absolute;left:66%;top:0;height:100vh;width:calc(100vh*1009/1800);transform:translateX(-50%);
   -webkit-mask-image:radial-gradient(50% 54% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(50% 54% at 50% 46%,#000 62%,transparent 100%)}
@@ -31,42 +32,58 @@ body{font-family:'Cormorant Garamond',Georgia,serif}
 #stage video.on{opacity:1}
 #mandala{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(/akara/sankat-mochan/art/mandala-m11.webp) 66% 46%/min(1100px,120vh) no-repeat;opacity:.10;mix-blend-mode:multiply}
 #petals{position:fixed;inset:0;z-index:1;pointer-events:none}
-main{position:relative;z-index:2}
-.scene{--gap:105vh;display:flex;align-items:flex-start;justify-content:flex-start;padding:0 0 var(--gap) 7vw}
-.scene:first-child{padding-top:24vh}
-.scene:last-child{padding-bottom:40vh}
-.txt{max-width:min(40vw,620px);text-align:left;opacity:0;transform:translateY(28px);transition:opacity 1.1s cubic-bezier(.23,1,.32,1),transform 1.1s cubic-bezier(.23,1,.32,1);
-  padding:24px 0}
-.txt.in{opacity:1;transform:none}
+/* text lives in one fixed place; only the words swap */
+#panel{position:fixed;z-index:2;left:7vw;top:0;bottom:0;width:min(36vw,600px);display:grid;align-items:center;pointer-events:none}
+.card{grid-area:1/1;opacity:0;transform:translateY(14px);filter:blur(6px);
+  transition:opacity .35s ease-out,transform .35s ease-out,filter .35s ease-out}
+.card.on{opacity:1;transform:none;filter:none;pointer-events:auto;
+  transition:opacity .9s cubic-bezier(.23,1,.32,1) .15s,transform .9s cubic-bezier(.23,1,.32,1) .15s,filter .9s cubic-bezier(.23,1,.32,1) .15s}
+.fit{transform-origin:50% 50%}
+.card .fit>*{opacity:0;transform:translateY(10px);transition:opacity .3s ease-out,transform .3s ease-out}
+.card.on .fit>*{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.23,1,.32,1),transform .9s cubic-bezier(.23,1,.32,1)}
+.card.on .fit>:nth-child(1){transition-delay:.15s} .card.on .fit>:nth-child(2){transition-delay:.23s}
+.card.on .fit>:nth-child(3){transition-delay:.31s} .card.on .fit>:nth-child(4){transition-delay:.39s}
+#track{position:relative;z-index:0}
+.snap{height:100vh;scroll-snap-align:start;scroll-snap-stop:always}
 .kick{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--red);margin-bottom:18px}
-h1{font-family:'Rozha One',serif;font-weight:400;font-size:clamp(40px,6vw,76px);line-height:1.02;margin-bottom:22px}
+h1{font-family:'Rozha One',serif;font-weight:400;font-size:clamp(40px,5.4vw,76px);line-height:1.02;margin-bottom:22px}
 h1 i{font-family:'Cormorant Garamond',serif;color:var(--red)}
 .body{font-size:21px;line-height:1.5;text-align:left}
-.body.center{text-align:center}
-.dev{font-family:'Tiro Devanagari Hindi',serif;font-size:clamp(22px,2.6vw,30px);line-height:1.55;display:flex;flex-direction:column}
-.dev.big{font-size:clamp(26px,3.2vw,38px)}
+.body.center{text-align:left}
+.dev{font-family:'Tiro Devanagari Hindi',serif;font-size:clamp(22px,2.4vw,30px);line-height:1.55;display:flex;flex-direction:column}
+.dev.big{font-size:clamp(22px,2.1vw,30px)}
 .meaning{font-style:italic;font-size:19px;line-height:1.5;margin:20px 0 0;max-width:560px}
 .refrain{font-family:'Tiro Devanagari Hindi',serif;color:var(--red);font-size:20px;margin-top:18px;display:flex;flex-direction:column}
 .hint{margin-top:26px;font-size:12px;letter-spacing:.4em;text-transform:uppercase;opacity:.6}
-@media (max-width:800px){#stage canvas,#stage video{left:50%} #mandala{background-position:center 40%} .scene{--gap:100vh;justify-content:center;padding:0 5vw var(--gap)} .scene:first-child{padding-top:52vh} .dev{font-size:21px} .dev.big{font-size:24px} .meaning{font-size:16px} .refrain{font-size:16px} .body{font-size:18px} .txt{max-width:none;position:relative;top:0;text-align:center;background:radial-gradient(closest-side,rgba(236,230,220,.94),rgba(236,230,220,.8) 70%,rgba(236,230,220,0));padding:30px 20px} .meaning{margin:16px auto 0}}
-@media (prefers-reduced-motion:reduce){.txt{transition:none} #petals{display:none}}
+/* phone and tall screens: picture on top, text below; they never overlap */
+@media (max-aspect-ratio:6/5){
+ #stage canvas,#stage video{left:50%;top:1vh;top:1svh;height:56vh;height:56svh;width:calc(56vh*1009/1800);width:calc(56svh*1009/1800)}
+ #mandala{background-position:center 22%;background-size:min(700px,95vw)}
+ #panel{left:0;right:0;width:auto;top:auto;bottom:0;height:42vh;height:42svh;padding:6px 6vw 14px;text-align:center;
+   background:linear-gradient(rgba(236,230,220,0),rgba(236,230,220,.92) 22px)}
+ .kick{font-size:11px;margin-bottom:10px} h1{font-size:clamp(30px,8vw,44px);margin-bottom:12px}
+ .dev{font-size:20px;line-height:1.45} .dev.big{font-size:22px} .meaning{font-size:15.5px;line-height:1.4;margin:10px auto 0}
+ .refrain{font-size:15px;margin-top:10px} .body,.body.center{font-size:16.5px;line-height:1.42;text-align:center} .hint{margin-top:12px}
+}
+@media (prefers-reduced-motion:reduce){.card,.card.on,.card .fit>*,.card.on .fit>*{transform:none;filter:none;transition:opacity .3s ease} #petals{display:none}}
 </style></head><body>
 <div id="mandala"></div>
 <div id="stage"><canvas id="art"></canvas><video id="vid" muted loop playsinline preload="auto"></video><video id="morph" muted playsinline preload="auto"></video></div>
 <canvas id="petals"></canvas>
-<main>
-<section class="scene" data-art="0"><div class="txt"><p class="kick">Saṅkaṭamocana Hanumānāṣṭaka</p><h1>When the Chālīsā ends, <i>this begins.</i></h1><p class="body">In many Hanumān temples, this hymn is sung the moment the Chālīsā ends. Eight verses in Avadhī, handed down in the name of Tulsīdās. Seven of them remember a time Hanumān pulled someone out of the dark. The eighth turns to you.</p><p class="hint">Scroll</p></div></section>
-<section class="scene" data-art="1"><div class="txt"><p class="kick">Verse 1 · The sun</p><div class="dev"><span>बाल समय रबि भक्षि लियो तब</span><span>तीनहुँ लोक भयो अँधियारो ।</span><span>ताहि सों त्रास भयो जग को</span><span>यह संकट काहु सों जात न टारो ।</span><span>देवन आनि करी बिनती तब</span><span>छाँड़ि दियो रबि कष्ट निवारो ।</span></div><p class="meaning">As a child you swallowed the sun, and the three worlds went dark. The whole world was afraid, and no one could lift this trouble. The gods came and begged you. Then you let the sun go and ended their pain.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ १ ॥</span></div></div></section>
-<section class="scene" data-art="2"><div class="txt"><p class="kick">Verse 2 · Sugrīva</p><div class="dev"><span>बालि की त्रास कपीस बसै गिरि</span><span>जात महाप्रभु पंथ निहारो ।</span><span>चौंकि महा मुनि साप दियो तब</span><span>चाहिय कौन बिचार बिचारो ।</span><span>कै द्विज रूप लिवाय महाप्रभु</span><span>सो तुम दास के सोक निवारो ।</span></div><p class="meaning">In fear of Vāli, Sugrīva lived on a mountain kept safe by a great sage’s curse. Seeing the Lord on the road, he was startled and wondered what to do. You took a brāhmaṇa’s form, brought the Lord to him, and ended your servant’s grief.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ २ ॥</span></div></div></section>
-<section class="scene" data-art="3"><div class="txt"><p class="kick">Verse 3 · The search party</p><div class="dev"><span>अंगद के सँग लेन गये सिय खोज</span><span>कपीस यह बैन उचारो ।</span><span>जीवत ना बचिहौ हम सो जु</span><span>बिना सुधि लाए इहाँ पगु धारो ।</span><span>हेरि थके तट सिंधु सबै तब</span><span>लाय सिया सुधि प्रान उबारो ।</span></div><p class="meaning">They set out with Aṅgada to find Sītā, and Sugrīva said: whoever comes back here without news of her will not live. They searched until they sank, tired, on the sea shore. Then you brought Sītā’s news and saved their lives.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ३ ॥</span></div></div></section>
-<section class="scene" data-art="4"><div class="txt"><p class="kick">Verse 4 · Sītā</p><div class="dev"><span>रावन त्रास दई सिय को सब</span><span>राक्षसि सों कहि सोक निवारो ।</span><span>ताहि समय हनुमान महाप्रभु</span><span>जाय महा रजनीचर मारो ।</span><span>चाहत सीय असोक सों आगि सु</span><span>दै प्रभु मुद्रिका सोक निवारो ।</span></div><p class="meaning">Rāvaṇa threatened Sītā and told the demonesses to talk her out of her grief. At that hour, great Hanumān, you went and killed mighty demons. Sītā begged the aśoka tree for fire. You gave her the Lord’s ring and ended her grief.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ४ ॥</span></div></div></section>
-<section class="scene" data-art="5"><div class="txt"><p class="kick">Verse 5 · Lakṣmaṇa</p><div class="dev"><span>बान लग्यो उर लछिमन के तब</span><span>प्रान तजे सुत रावन मारो ।</span><span>लै गृह बैद्य सुषेन समेत</span><span>तबै गिरि द्रोन सु बीर उपारो ।</span><span>आनि सजीवन हाथ दई तब</span><span>लछिमन के तुम प्रान उबारो ।</span></div><p class="meaning">Rāvaṇa’s son struck Lakṣmaṇa in the chest with an arrow, and his life was leaving him. You brought the healer Suṣeṇa, house and all, then, hero, uprooted the Droṇa mountain. You put the sañjīvanī herb in the healer’s hands and saved Lakṣmaṇa’s life.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ५ ॥</span></div></div></section>
-<section class="scene" data-art="6"><div class="txt"><p class="kick">Verse 6 · The serpent noose</p><div class="dev"><span>रावन जुद्ध अजान कियो तब</span><span>नाग कि फाँस सबै सिर डारो ।</span><span>श्रीरघुनाथ समेत सबै दल</span><span>मोह भयो यह संकट भारो ।</span><span>आनि खगेस तबै हनुमान जु</span><span>बंधन काटि सुत्रास निवारो ।</span></div><p class="meaning">Rāvaṇa fought a terrible battle and threw a serpent noose over everyone. The whole army, Rāma with it, fell into a daze: a heavy trouble. Then, Hanumān, you brought Garuḍa, king of birds. He cut the bonds and ended the terror.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ६ ॥</span></div></div></section>
-<section class="scene" data-art="7"><div class="txt"><p class="kick">Verse 7 · Ahirāvaṇa</p><div class="dev"><span>बंधु समेत जबै अहिरावन</span><span>लै रघुनाथ पताल सिधारो ।</span><span>देबिहिं पूजि भली बिधि सों बलि</span><span>देउ सबै मिलि मंत्र बिचारो ।</span><span>जाय सहाय भयो तब ही</span><span>अहिरावन सैन्य समेत सँहारो ।</span></div><p class="meaning">Ahirāvaṇa carried Rāma and his brother down to Pātāla. He and his people worshipped the goddess with full rites, then agreed to offer the two as a sacrifice. You went to their help and destroyed Ahirāvaṇa with his army.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ७ ॥</span></div></div></section>
-<section class="scene" data-art="8"><div class="txt"><p class="kick">Verse 8 · Your trouble</p><div class="dev"><span>काज किये बड़ देवन के तुम</span><span>बीर महाप्रभु देखि बिचारो ।</span><span>कौन सो संकट मोर गरीब को</span><span>जो तुमसों नहिं जात है टारो ।</span><span>बेगि हरो हनुमान महाप्रभु</span><span>जो कछु संकट होय हमारो ।</span></div><p class="meaning">You did great deeds for the gods, hero, great lord. Look and consider: what trouble of mine, a poor man, is there that you cannot remove? Take it away quickly, great Hanumān, whatever trouble is ours.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ८ ॥</span></div></div></section>
-<section class="scene" data-art="0"><div class="txt"><p class="kick">Dohā</p><div class="dev big"><span>लाल देह लाली लसे अरू धरि लाल लँगूर ।</span><span>बज्र देह दानव दलन जय जय जय कपि सूर ॥</span></div><p class="meaning">Red body, red glow, a red tail. A body hard as the vajra, crusher of demons. Victory, victory, victory to the hero among monkeys.</p></div></section>
-<section class="scene" data-art="1"><div class="txt"><h1>Keep it <i>close.</i></h1><p class="body center">For the day trouble comes. Eight verses and a dohā, sung whole.</p><p class="dev big"><span>जय जय जय कपि सूर</span></p></div></section>
-</main>
+<div id="panel">
+<article class="card" data-art="0"><div class="fit"><p class="kick">Saṅkaṭamocana Hanumānāṣṭaka</p><h1>When the Chālīsā ends, <i>this begins.</i></h1><p class="body">In many Hanumān temples, this hymn is sung the moment the Chālīsā ends. Eight verses in Avadhī, handed down in the name of Tulsīdās. Seven of them remember a time Hanumān pulled someone out of the dark. The eighth turns to you.</p><p class="hint">Scroll</p></div></article>
+<article class="card" data-art="1"><div class="fit"><p class="kick">Verse 1 · The sun</p><div class="dev"><span>बाल समय रबि भक्षि लियो तब</span><span>तीनहुँ लोक भयो अँधियारो ।</span><span>ताहि सों त्रास भयो जग को</span><span>यह संकट काहु सों जात न टारो ।</span><span>देवन आनि करी बिनती तब</span><span>छाँड़ि दियो रबि कष्ट निवारो ।</span></div><p class="meaning">As a child you swallowed the sun, and the three worlds went dark. The whole world was afraid, and no one could lift this trouble. The gods came and begged you. Then you let the sun go and ended their pain.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ १ ॥</span></div></div></article>
+<article class="card" data-art="2"><div class="fit"><p class="kick">Verse 2 · Sugrīva</p><div class="dev"><span>बालि की त्रास कपीस बसै गिरि</span><span>जात महाप्रभु पंथ निहारो ।</span><span>चौंकि महा मुनि साप दियो तब</span><span>चाहिय कौन बिचार बिचारो ।</span><span>कै द्विज रूप लिवाय महाप्रभु</span><span>सो तुम दास के सोक निवारो ।</span></div><p class="meaning">In fear of Vāli, Sugrīva lived on a mountain kept safe by a great sage’s curse. Seeing the Lord on the road, he was startled and wondered what to do. You took a brāhmaṇa’s form, brought the Lord to him, and ended your servant’s grief.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ २ ॥</span></div></div></article>
+<article class="card" data-art="3"><div class="fit"><p class="kick">Verse 3 · The search party</p><div class="dev"><span>अंगद के सँग लेन गये सिय खोज</span><span>कपीस यह बैन उचारो ।</span><span>जीवत ना बचिहौ हम सो जु</span><span>बिना सुधि लाए इहाँ पगु धारो ।</span><span>हेरि थके तट सिंधु सबै तब</span><span>लाय सिया सुधि प्रान उबारो ।</span></div><p class="meaning">They set out with Aṅgada to find Sītā, and Sugrīva said: whoever comes back here without news of her will not live. They searched until they sank, tired, on the sea shore. Then you brought Sītā’s news and saved their lives.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ३ ॥</span></div></div></article>
+<article class="card" data-art="4"><div class="fit"><p class="kick">Verse 4 · Sītā</p><div class="dev"><span>रावन त्रास दई सिय को सब</span><span>राक्षसि सों कहि सोक निवारो ।</span><span>ताहि समय हनुमान महाप्रभु</span><span>जाय महा रजनीचर मारो ।</span><span>चाहत सीय असोक सों आगि सु</span><span>दै प्रभु मुद्रिका सोक निवारो ।</span></div><p class="meaning">Rāvaṇa threatened Sītā and told the demonesses to talk her out of her grief. At that hour, great Hanumān, you went and killed mighty demons. Sītā begged the aśoka tree for fire. You gave her the Lord’s ring and ended her grief.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ४ ॥</span></div></div></article>
+<article class="card" data-art="5"><div class="fit"><p class="kick">Verse 5 · Lakṣmaṇa</p><div class="dev"><span>बान लग्यो उर लछिमन के तब</span><span>प्रान तजे सुत रावन मारो ।</span><span>लै गृह बैद्य सुषेन समेत</span><span>तबै गिरि द्रोन सु बीर उपारो ।</span><span>आनि सजीवन हाथ दई तब</span><span>लछिमन के तुम प्रान उबारो ।</span></div><p class="meaning">Rāvaṇa’s son struck Lakṣmaṇa in the chest with an arrow, and his life was leaving him. You brought the healer Suṣeṇa, house and all, then, hero, uprooted the Droṇa mountain. You put the sañjīvanī herb in the healer’s hands and saved Lakṣmaṇa’s life.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ५ ॥</span></div></div></article>
+<article class="card" data-art="6"><div class="fit"><p class="kick">Verse 6 · The serpent noose</p><div class="dev"><span>रावन जुद्ध अजान कियो तब</span><span>नाग कि फाँस सबै सिर डारो ।</span><span>श्रीरघुनाथ समेत सबै दल</span><span>मोह भयो यह संकट भारो ।</span><span>आनि खगेस तबै हनुमान जु</span><span>बंधन काटि सुत्रास निवारो ।</span></div><p class="meaning">Rāvaṇa fought a terrible battle and threw a serpent noose over everyone. The whole army, Rāma with it, fell into a daze: a heavy trouble. Then, Hanumān, you brought Garuḍa, king of birds. He cut the bonds and ended the terror.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ६ ॥</span></div></div></article>
+<article class="card" data-art="7"><div class="fit"><p class="kick">Verse 7 · Ahirāvaṇa</p><div class="dev"><span>बंधु समेत जबै अहिरावन</span><span>लै रघुनाथ पताल सिधारो ।</span><span>देबिहिं पूजि भली बिधि सों बलि</span><span>देउ सबै मिलि मंत्र बिचारो ।</span><span>जाय सहाय भयो तब ही</span><span>अहिरावन सैन्य समेत सँहारो ।</span></div><p class="meaning">Ahirāvaṇa carried Rāma and his brother down to Pātāla. He and his people worshipped the goddess with full rites, then agreed to offer the two as a sacrifice. You went to their help and destroyed Ahirāvaṇa with his army.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ७ ॥</span></div></div></article>
+<article class="card" data-art="8"><div class="fit"><p class="kick">Verse 8 · Your trouble</p><div class="dev"><span>काज किये बड़ देवन के तुम</span><span>बीर महाप्रभु देखि बिचारो ।</span><span>कौन सो संकट मोर गरीब को</span><span>जो तुमसों नहिं जात है टारो ।</span><span>बेगि हरो हनुमान महाप्रभु</span><span>जो कछु संकट होय हमारो ।</span></div><p class="meaning">You did great deeds for the gods, hero, great lord. Look and consider: what trouble of mine, a poor man, is there that you cannot remove? Take it away quickly, great Hanumān, whatever trouble is ours.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ८ ॥</span></div></div></article>
+<article class="card" data-art="0"><div class="fit"><p class="kick">Dohā</p><div class="dev big"><span>लाल देह लाली लसे अरू धरि लाल लँगूर ।</span><span>बज्र देह दानव दलन जय जय जय कपि सूर ॥</span></div><p class="meaning">Red body, red glow, a red tail. A body hard as the vajra, crusher of demons. Victory, victory, victory to the hero among monkeys.</p></div></article>
+<article class="card" data-art="1"><div class="fit"><h1>Keep it <i>close.</i></h1><p class="body center">For the day trouble comes. Eight verses and a dohā, sung whole.</p><p class="dev big"><span>जय जय जय कपि सूर</span></p></div></article>
+</div>
+<main id="track"><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div></main>
 <script>
 const ART=["l-cover-066059", "l-v1-fc67ca", "l-v2-213ac7", "l-v3-14029c", "l-v4-b4a775", "l-v5-65ca91", "l-v6-746232", "l-v7-1327f6", "l-v8-14d6f4"], VIDEO={"1": "/akara/sankat-mochan/video/v1-loop-grok-1.mp4"}, MORPH={"0-1": "/akara/sankat-mochan/video/cover-to-v1.mp4", "1-2": "/akara/sankat-mochan/video/v1-to-v2.mp4", "2-3": "/akara/sankat-mochan/video/v2-to-v3.mp4", "3-4": "/akara/sankat-mochan/video/v3-to-v4.mp4", "4-5": "/akara/sankat-mochan/video/v4-to-v5.mp4", "5-6": "/akara/sankat-mochan/video/v5-to-v6.mp4", "6-7": "/akara/sankat-mochan/video/v6-to-v7.mp4", "7-8": "/akara/sankat-mochan/video/v7-to-v8.mp4", "8-0": "/akara/sankat-mochan/video/v8-to-cover.mp4"};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,21 +102,21 @@ function mask(t){const e=.12;for(let i=0;i<MW*MH;i++){let a=(t*(1+2*e)-e-noise[i
 function draw(a,b,t){cx.clearRect(0,0,W,H);if(imgs[a].complete)cx.drawImage(imgs[a],0,0,W,H);
  if(b===a||t<=0)return; if(RM){cx.globalAlpha=t;cx.drawImage(imgs[b],0,0,W,H);cx.globalAlpha=1;return;}
  mask(t);tx.globalCompositeOperation='copy';tx.drawImage(mk,0,0,W,H);tx.globalCompositeOperation='source-in';tx.drawImage(imgs[b],0,0,W,H);cx.drawImage(tmp,0,0);}
-const scenes=[...document.querySelectorAll('.scene')], vid=document.getElementById('vid'); let curVid=null;
+const scenes=[...document.querySelectorAll('.card')], vid=document.getElementById('vid'); let curVid=null;
 const BLOB={};
 function getBlob(k){if(!BLOB[k])BLOB[k]=fetch(MORPH[k]).then(r=>r.blob()).then(b=>URL.createObjectURL(b));return BLOB[k];}
 function setMorph(mv,k){if(mv.dataset.k===k)return;mv.dataset.k=k;mv._g=-1;mv.classList.remove('on');getBlob(k).then(u=>{if(mv.dataset.k===k){mv.src=u;mv.load();}});}
-// The morph fills the gap between two verses: it starts when a verse's bottom passes 55% of the
-// screen (read) and ends when the next verse's top reaches 90% (arriving). One scroll = morph + next verse.
-const cards=scenes.map(s=>s.querySelector('.txt')); let WIN=[];
-function measure(){const vh=innerHeight;WIN=cards.map((c,i)=>{if(!cards[i+1])return null;
- const r=c.getBoundingClientRect(), n=cards[i+1].getBoundingClientRect();
- const s0=r.bottom+scrollY-vh*.55, s1=Math.max(s0+vh*.3,n.top+scrollY-vh*.9);return [s0,s1];});}
-function pos(){const y=scrollY;let u=0;for(let i=0;i<WIN.length;i++){const w=WIN[i];if(!w)break;
- if(y<w[0])return i; if(y<w[1])return i+(y-w[0])/(w[1]-w[0]); u=i+1;}return u;}
+// One snap step per scene. Inside a step the picture morphs to the next one;
+// the text swaps in place at the halfway point.
+const cards=[...document.querySelectorAll('.card')], track=document.getElementById('track');
+function pos(){const st=track.firstElementChild.offsetHeight||innerHeight;return Math.max(0,Math.min(scenes.length-1,scrollY/st));}
+let shown=-1;
+function showText(i){if(i===shown)return;if(shown>=0)cards[shown].classList.remove('on');cards[i].classList.add('on');shown=i;}
+function fit(){cards.forEach(c=>{const f=c.firstElementChild;f.style.transform='';
+ const avail=document.getElementById('panel').clientHeight-20, h=f.scrollHeight;f.style.transform=h>avail?`scale(${(avail/h).toFixed(3)})`:'';});}
 let uS=null, lt=performance.now();
 document.getElementById('morph').addEventListener('loadedmetadata',e=>{e.target._g=-1;});
-function frame(now){const dt=Math.min(64,now-lt);lt=now;const u=pos();
+function frame(now){const dt=Math.min(64,now-lt);lt=now;const u=pos();showText(Math.min(scenes.length-1,Math.round(u)));
  // smooth follow: the picture eases after the finger, so scrub steps never show as jumps
  if(uS===null||RM||Math.abs(u-uS)>1.5)uS=u; else uS+=(u-uS)*(1-Math.exp(-dt/110));
  if(Math.abs(u-uS)<.0005)uS=u;
@@ -111,11 +128,8 @@ function frame(now){const dt=Math.min(64,now-lt);lt=now;const u=pos();
  const want=(t<=.002&&VIDEO[a])?VIDEO[a]:null;
  if(want!==curVid){curVid=want; if(want){vid.src=want;vid.play().catch(()=>{});vid.classList.add('on');}else vid.classList.remove('on');}
  requestAnimationFrame(frame);}
-measure(); addEventListener('resize',measure); if(document.fonts)document.fonts.ready.then(measure);
-new ResizeObserver(measure).observe(document.querySelector('main'));
+fit(); addEventListener('resize',fit); if(document.fonts)document.fonts.ready.then(fit);
 imgs[0].onload=()=>draw(0,0,0); requestAnimationFrame(frame);
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:0,rootMargin:'0px 0px -8% 0px'});
-document.querySelectorAll('.txt').forEach(el=>io.observe(el));
 // petals
 const pc=document.getElementById('petals'), px=pc.getContext('2d'); let P=[];
 function rs(){pc.width=innerWidth*Math.min(devicePixelRatio,1.5);pc.height=innerHeight*Math.min(devicePixelRatio,1.5);} rs(); addEventListener('resize',rs);
