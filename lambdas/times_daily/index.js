@@ -271,6 +271,7 @@ async function run(opts = {}) {
     { loc: `${SITE}/anantashayana`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${SITE}/rudrashtakam`, changefreq: 'monthly', priority: '0.8' },
     { loc: `${SITE}/swarnakarshana-bhairava`, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${SITE}/sankat-mochan`, changefreq: 'monthly', priority: '0.8' },
     { loc: `${SITE}/artifacts`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${SITE}/shop`, changefreq: 'daily', priority: '0.9' },
     ...feed.map((a) => ({ loc: `${SITE}/times/${a.slug}`, lastmod: a.datePublished, changefreq: 'monthly', priority: '0.7' })),
