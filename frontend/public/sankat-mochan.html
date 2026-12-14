@@ -26,7 +26,7 @@ body{font-family:'Cormorant Garamond',Georgia,serif}
 html{scroll-snap-type:y mandatory}
 #stage{position:fixed;inset:0;z-index:0;pointer-events:none}
 #stage canvas,#stage video{position:absolute;left:66%;top:0;height:100vh;width:calc(100vh*1009/1800);transform:translateX(-50%);
-  -webkit-mask-image:radial-gradient(50% 54% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(50% 54% at 50% 46%,#000 62%,transparent 100%)}
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 5%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 5%,#000 93%,transparent);mask-composite:intersect}
 #stage video#morph{transition:none}
 #stage video{opacity:0;transition:opacity 1.2s var(--ease-out)}
 #stage video.on{opacity:1}
@@ -34,18 +34,17 @@ html{scroll-snap-type:y mandatory}
 #petals{position:fixed;inset:0;z-index:1;pointer-events:none}
 /* text lives in one fixed place; only the words swap */
 #panel{position:fixed;z-index:2;left:7vw;top:0;bottom:0;width:min(36vw,600px);display:grid;align-items:center;pointer-events:none}
+.card{align-self:center}
 .card{grid-area:1/1;opacity:0;transform:translateY(-10px);
   transition:opacity .28s cubic-bezier(.32,0,.67,0),transform .28s cubic-bezier(.32,0,.67,0)}
 .card.on{opacity:1;transform:none;pointer-events:auto;
-  transition:opacity .9s var(--ease-out) .15s,transform .9s var(--ease-out) .15s}
+  transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
 .w{display:inline-block;opacity:0;transform:translateY(.5em);transition:opacity .25s cubic-bezier(.32,0,.67,0),transform .25s cubic-bezier(.32,0,.67,0)}
-.card.on .w{opacity:1;transform:none;transition:opacity .7s var(--ease-out) calc(.25s + var(--d)*28ms),transform 1s cubic-bezier(.16,1,.3,1) calc(.25s + var(--d)*28ms)}
-#haze{display:none}
+.card.on .w{opacity:1;transform:none;transition:opacity .45s var(--ease-out) calc(.08s + min(var(--d),30)*10ms),transform .55s cubic-bezier(.16,1,.3,1) calc(.08s + min(var(--d),30)*10ms)}
+#haze,#tap{display:none}
 .fit{transform-origin:50% 50%}
-.card .fit>*{opacity:0;transform:translateY(10px);transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
-.card.on .fit>*{opacity:1;transform:none;transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
-.card.on .fit>:nth-child(1){transition-delay:.15s} .card.on .fit>:nth-child(2){transition-delay:.23s}
-.card.on .fit>:nth-child(3){transition-delay:.31s} .card.on .fit>:nth-child(4){transition-delay:.39s}
+.card .fit>*{opacity:0;transition:opacity .25s var(--ease-out)}
+.card.on .fit>*{opacity:1;transition:opacity .6s var(--ease-out) .1s}
 #track{position:relative;z-index:0}
 .snap{height:100vh;scroll-snap-align:start;scroll-snap-stop:always}
 .kick{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--red);margin-bottom:18px}
@@ -60,11 +59,16 @@ h1 i{font-family:'Cormorant Garamond',serif;color:var(--red)}
 .hint{margin-top:26px;font-size:12px;letter-spacing:.4em;text-transform:uppercase;opacity:.6}
 /* phone and tall screens: picture on top, text below; they never overlap */
 @media (max-aspect-ratio:6/5){
- #stage canvas,#stage video{left:50%;top:0;height:min(177.4vw,100vh);height:min(177.4vw,100svh);width:auto;aspect-ratio:1009/1800;object-fit:contain;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
- #haze{display:block;position:fixed;z-index:1;left:0;right:0;bottom:0;height:45vh;height:45svh;pointer-events:none;background:var(--haze,rgba(236,230,220,.93));
-   -webkit-mask-image:linear-gradient(transparent,#000 72px);mask-image:linear-gradient(transparent,#000 72px);transition:background-color 1.4s var(--ease-out)}
+ #stage canvas,#stage video{left:50%;top:0;height:min(177.4vw,calc(100svh - var(--th,46svh)));width:auto;aspect-ratio:1009/1800;object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 4%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 4%,#000 80%,transparent);mask-composite:intersect;
+   transition:height .9s var(--ease-out)}
+ body.view #stage canvas,body.view #stage video{height:min(177.4vw,100svh)}
+ body.view #panel{opacity:0} #panel{transition:opacity .5s var(--ease-out)}
+ #tap{display:block;position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(var(--th,46svh) - 22px);font-size:9px;letter-spacing:.22em;white-space:nowrap;text-transform:uppercase;opacity:.5;pointer-events:none}
+ body.view #tap{opacity:0}
+ 
  #mandala{background-position:center 22%;background-size:min(700px,95vw)}
- #panel{left:0;right:0;width:auto;top:auto;bottom:0;height:41vh;height:41svh;padding:6px 6vw 14px;text-align:center}
+ #panel{left:0;right:0;width:auto;top:auto;bottom:0;height:auto;max-height:100svh;padding:6px 6vw calc(14px + env(safe-area-inset-bottom));text-align:center;align-items:end}
+ .card{align-self:end}
  .kick{font-size:11px;margin-bottom:10px} h1{font-size:clamp(30px,8vw,44px);margin-bottom:12px}
  .dev{font-size:20px;line-height:1.45} .dev.big{font-size:22px} .meaning{font-size:15.5px;line-height:1.4;margin:10px auto 0}
  .refrain{font-size:15px;margin-top:10px} .body,.body.center{font-size:16.5px;line-height:1.42;text-align:center} .hint{margin-top:12px}
@@ -73,7 +77,7 @@ h1 i{font-family:'Cormorant Garamond',serif;color:var(--red)}
 </style></head><body>
 <div id="mandala"></div>
 <div id="stage"><canvas id="art"></canvas><video id="vid" muted loop playsinline preload="auto"></video><video id="morph" muted playsinline preload="auto"></video></div>
-<canvas id="petals"></canvas><div id="haze"></div>
+<canvas id="petals"></canvas><div id="haze"></div><p id="tap">Tap the painting to see it large</p>
 <div id="panel">
 <article class="card" data-art="0" data-haze="rgba(222,206,190,.93)"><div class="fit"><p class="kick">Saṅkaṭamocana Hanumānāṣṭaka</p><h1>When the Chālīsā ends, <i>this begins.</i></h1><p class="body">In many Hanumān temples, this hymn is sung the moment the Chālīsā ends. Eight verses in Avadhī, handed down in the name of Tulsīdās. Seven of them remember a time Hanumān pulled someone out of the dark. The eighth turns to you.</p><p class="hint">Scroll</p></div></article>
 <article class="card" data-art="1" data-haze="rgba(203,187,174,.93)"><div class="fit"><p class="kick">Verse 1 · The sun</p><div class="dev"><span>बाल समय रबि भक्षि लियो तब</span><span>तीनहुँ लोक भयो अँधियारो ।</span><span>ताहि सों त्रास भयो जग को</span><span>यह संकट काहु सों जात न टारो ।</span><span>देवन आनि करी बिनती तब</span><span>छाँड़ि दियो रबि कष्ट निवारो ।</span></div><p class="meaning">As a child you swallowed the sun, and the three worlds went dark. The whole world was afraid, and no one could lift this trouble. The gods came and begged you. Then you let the sun go and ended their pain.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ १ ॥</span></div></div></article>
@@ -89,7 +93,7 @@ h1 i{font-family:'Cormorant Garamond',serif;color:var(--red)}
 </div>
 <main id="track"><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div></main>
 <script>
-const ART=["l-cover-066059", "l-v1-fc67ca", "l-v2-213ac7", "l-v3-14029c", "l-v4-b4a775", "l-v5-65ca91", "l-v6-746232", "l-v7-1327f6", "l-v8-14d6f4"], VIDEO={"1": "/akara/sankat-mochan/video/v1-loop-grok-1.mp4"}, MORPH={"0-1": "/akara/sankat-mochan/video/cover-to-v1.mp4", "1-2": "/akara/sankat-mochan/video/v1-to-v2.mp4", "2-3": "/akara/sankat-mochan/video/v2-to-v3.mp4", "3-4": "/akara/sankat-mochan/video/v3-to-v4.mp4", "4-5": "/akara/sankat-mochan/video/v4-to-v5.mp4", "5-6": "/akara/sankat-mochan/video/v5-to-v6.mp4", "6-7": "/akara/sankat-mochan/video/v6-to-v7.mp4", "7-8": "/akara/sankat-mochan/video/v7-to-v8.mp4", "8-0": "/akara/sankat-mochan/video/v8-to-cover.mp4"};
+const ART=["l-cover-066059", "l-v1-fc67ca", "l-v2-213ac7", "l-v3-14029c", "l-v4-b4a775", "l-v5-65ca91", "l-v6-746232", "l-v7-1327f6", "l-v8-14d6f4"], VIDEO={"1": "/akara/sankat-mochan/video/v1-loop-grok-1-v2.mp4"}, MORPH={"0-1": "/akara/sankat-mochan/video/cover-to-v1-v2.mp4", "1-2": "/akara/sankat-mochan/video/v1-to-v2-v2.mp4", "2-3": "/akara/sankat-mochan/video/v2-to-v3-v2.mp4", "3-4": "/akara/sankat-mochan/video/v3-to-v4-v2.mp4", "4-5": "/akara/sankat-mochan/video/v4-to-v5-v2.mp4", "5-6": "/akara/sankat-mochan/video/v5-to-v6-v2.mp4", "6-7": "/akara/sankat-mochan/video/v6-to-v7-v2.mp4", "7-8": "/akara/sankat-mochan/video/v7-to-v8-v2.mp4", "8-0": "/akara/sankat-mochan/video/v8-to-cover-v2.mp4"};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=document.getElementById('art'), cx=cv.getContext('2d');
 const W=1009/2|0, H=1800/2|0; cv.width=W; cv.height=H;
@@ -117,14 +121,22 @@ const cards=[...document.querySelectorAll('.card')], track=document.getElementBy
 function pos(){const st=track.firstElementChild.offsetHeight||innerHeight;return Math.max(0,Math.min(scenes.length-1,scrollY/st));}
 let shown=-1;
 const hz=document.getElementById('haze');
-function showText(i){if(i===shown)return;if(shown>=0)cards[shown].classList.remove('on');cards[i].classList.add('on');shown=i;hz.style.setProperty('--haze',cards[i].dataset.haze);}
+function showText(i){if(i===shown)return;if(shown>=0)cards[shown].classList.remove('on');cards[i].classList.add('on');shown=i;}
 // each word of a line rises in turn; only spaces split words, so no letter or conjunct is ever cut
 cards.forEach(c=>{let d=0;c.querySelectorAll('h1,.dev span,.refrain span').forEach(el=>{
  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), ns=[]; while(tw.nextNode())ns.push(tw.currentNode);
  ns.forEach(n=>{const f=document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;
    if(/^\s+$/.test(p))f.append(p); else {const s=document.createElement('span');s.className='w';s.style.setProperty('--d',d++);s.textContent=p;f.append(s);}}); n.replaceWith(f);});});});
-function fit(){cards.forEach(c=>{const f=c.firstElementChild;f.style.transform='';
- const avail=document.getElementById('panel').clientHeight-20, h=f.scrollHeight;f.style.transform=h>avail?`scale(${(avail/h).toFixed(3)})`:'';});}
+const PH=matchMedia('(max-aspect-ratio:6/5)');
+function fit(){const pn=document.getElementById('panel'), avail=PH.matches?innerHeight*.5:pn.clientHeight-40; let mx=0;
+ cards.forEach(c=>{const f=c.firstElementChild;f.style.transform='';f.style.transformOrigin=PH.matches?'50% 100%':'50% 50%';
+  const h=f.scrollHeight, s=h>avail?Math.max(.85,avail/h):1; f.style.transform=s<1?`scale(${s.toFixed(3)})`:''; mx=Math.max(mx,h*s);});
+ document.documentElement.style.setProperty('--th',Math.round(mx+44)+'px');}
+function hazeH(){}
+// phone: tap the painting to see it large without the text; tap again to bring the text back
+document.getElementById('track').addEventListener('click',()=>{if(PH.matches)document.body.classList.toggle('view');});
+addEventListener('scroll',()=>{if(document.body.classList.contains('view')&&Math.abs(scrollY-(window._vy??scrollY))>40)document.body.classList.remove('view');},{passive:true});
+document.getElementById('track').addEventListener('click',()=>{window._vy=scrollY;});
 let uS=null, lt=performance.now(), TW=null, TOUCH=false; const MS=2200;
 // Mouse wheel / trackpad: one gesture = one verse. Snap alone waits for the wheel to stop, then jumps.
 let wAcc=0, wQuiet=0, wDone=false;
@@ -143,23 +155,27 @@ function frame(now){const dt=Math.min(64,now-lt);lt=now;const u=pos();
  else {const to=Math.round(u);
    if(!TW||TW.to!==to){if(Math.abs(to-uS)>.001)TW={from:uS,to,t0:now,d:MS*Math.min(1.6,Math.max(.35,Math.abs(to-uS)))};else TW=null;}
    if(TW){const x=Math.min(1,(now-TW.t0)/TW.d), e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; uS=TW.from+(TW.to-TW.from)*e; if(x>=1){uS=TW.to;TW=null;}}}
- showText(Math.min(scenes.length-1,Math.round(uS))); let k=Math.floor(uS+1e-6), t=uS-k; if(k>=scenes.length-1){k=scenes.length-1;t=0;}
+ showText(Math.min(scenes.length-1,TW?TW.to:Math.round(uS))); let k=Math.floor(uS+1e-6), t=uS-k; if(k>=scenes.length-1){k=scenes.length-1;t=0;}
  const a=+scenes[k].dataset.art, nx=scenes[k+1]?+scenes[k+1].dataset.art:a, mkey=a+'-'+nx, mv=document.getElementById('morph');
  if(MORPH[mkey]&&!RM&&t>.002&&t<.998){ setMorph(mv,mkey);
    if(mv.readyState>=1&&mv.duration&&!mv.seeking){const g=t*(mv.duration-0.05); if(Math.abs(g-(mv._g??-1))>.02){mv._g=g;mv.currentTime=g;}} if(mv.readyState>=2||mv.classList.contains('on'))mv.classList.add('on'); draw(a,a,0);
  } else { mv.classList.remove('on'); draw(a,nx,RM||!MORPH[mkey]?t:(t>=.998?1:0)); if(MORPH[mkey])setMorph(mv,mkey); }
- const want=(t<=.002&&VIDEO[a])?VIDEO[a]:null;
+ const want=(!RM&&t<=.002&&VIDEO[a])?VIDEO[a]:null;
  if(want!==curVid){curVid=want; if(want){vid.src=want;vid.play().catch(()=>{});vid.classList.add('on');}else vid.classList.remove('on');}
- requestAnimationFrame(frame);}
+ if(TW||TOUCH||uS===null||Math.abs(pos()-uS)>1e-4||!imgs[a].complete)requestAnimationFrame(frame); else running=false;}
 fit(); addEventListener('resize',fit); if(document.fonts)document.fonts.ready.then(fit);
-imgs[0].onload=()=>draw(0,0,0); requestAnimationFrame(frame);
+let running=false; function kick(){if(running)return; running=true; lt=performance.now(); requestAnimationFrame(frame);}
+['scroll','touchstart','touchmove','resize','wheel'].forEach(ev=>addEventListener(ev,kick,{passive:true}));
+imgs.forEach(im=>im.addEventListener('load',()=>{lastD='';kick();})); kick();
 // petals
 const pc=document.getElementById('petals'), px=pc.getContext('2d'); let P=[];
 function rs(){pc.width=innerWidth*Math.min(devicePixelRatio,1.5);pc.height=innerHeight*Math.min(devicePixelRatio,1.5);} rs(); addEventListener('resize',rs);
 for(let i=0,N=innerWidth<700?16:34;i<N;i++)P.push({x:Math.random(),y:Math.random(),r:3+Math.random()*5,v:.0006+Math.random()*.0012,w:Math.random()*6,c:['#e8742a','#d9471f','#f2a33a','#c9302c'][i%4]});
 let ly=scrollY; (function pet(){const dy=(scrollY-ly)/innerHeight; ly=scrollY; px.clearRect(0,0,pc.width,pc.height);
  for(const q of P){q.y+=q.v+dy*.15; q.w+=.02; if(q.y>1.05)q.y=-.05; if(q.y<-.06)q.y=1.04;
-  const X=(q.x+Math.sin(q.w)*.02)*pc.width, Y=q.y*pc.height; px.save(); px.translate(X,Y); px.rotate(q.w); px.fillStyle=q.c; px.globalAlpha=.75;
+  const xx=q.x+Math.sin(q.w)*.02, X=xx*pc.width, Y=q.y*pc.height, ph=PH.matches;
+  const a=ph?Math.min(1,Math.max(0,(.5-q.y)/.08)):Math.min(1,Math.max(0,(xx-.46)/.06)); if(a<=0)continue;
+  px.save(); px.translate(X,Y); px.rotate(q.w); px.fillStyle=q.c; px.globalAlpha=.75*a;
   px.beginPath(); px.ellipse(0,0,q.r*1.6,q.r,0,0,7); px.fill(); px.restore();}
  if(!RM)requestAnimationFrame(pet);})();
 </script></body></html>

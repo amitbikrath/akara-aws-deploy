@@ -56,6 +56,8 @@ newtype() {
     akara/assets/*.png) echo "image/png|public, max-age=31536000, immutable" ;;
     akara/assets/*.jpg) echo "image/jpeg|public, max-age=31536000, immutable" ;;
     akara/assets/*.mp4) echo "video/mp4|public, max-age=31536000, immutable" ;;
+    # versioned page videos (name ends -v2, -v3 ...): a change gets a new name, so a year is safe.
+    akara/*/video/*-v[0-9]*.mp4) echo "video/mp4|public, max-age=31536000, immutable" ;;
     *.webp) echo "image/webp|public, max-age=300" ;;
     *.jpg|*.jpeg) echo "image/jpeg|public, max-age=300" ;;
     *.png) echo "image/png|public, max-age=300" ;;
