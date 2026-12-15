@@ -323,6 +323,7 @@ body[data-script=ta] .leaf:last-child .cover-dev,body[data-script=kn] .leaf:last
   <div class="kick r"><b>Akara</b> · Stotra series</div><div class="h1 r">When you can read nothing else,</div><div class="dek r">read the last line: “Look at me with kind eyes.” Save this for that day.</div><span class="cover-dev r"><span class="sa" data-kn="ಜಯ ಸ್ವರ್ಣಾಕರ್ಷಣ ಭೈರವ" data-ta="ஜய ஸ்வர்ணாகர்ஷண பைரவ" data-te="జయ స్వర్ణాకర్షణ భైరవ" lang="sa">जय स्वर्णाकर्षण भैरव</span></span>
   <div class="close-foot r"><span class="seal" id="seal"></span><span class="cover-en" style="margin:0;font-size:30px">akara.studio</span></div>
   <div class="links r">
+    <a id="sp" href="https://shop.akara.studio/search?q=swarnakarshana&amp;type=product">Get the poster</a>
     <a id="sx" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.akara.studio%2Fswarnakarshana-bhairava&text=Sva%E1%B9%87%C4%81kar%E1%B9%A3a%E1%B9%87a%20Bhairava%20%E2%80%94%20the%20form%20of%20%C5%9Aiva%20who%20draws%20gold%2C%20by%20%40Akara__1">Share on X</a>
     <a id="sw" target="_blank" rel="noopener" href="https://wa.me/?text=Svar%E1%B9%87%C4%81kar%E1%B9%A3a%E1%B9%87a%20Bhairava%20%E2%80%94%20read%20it%20as%20a%20scroll%3A%20https%3A%2F%2Fwww.akara.studio%2Fswarnakarshana-bhairava">WhatsApp</a>
     <button id="sc" type="button">Copy link</button>
@@ -515,6 +516,7 @@ document.addEventListener('dragstart',function(e){if(onArt(e))e.preventDefault()
   document.getElementById('sx').addEventListener('click',function(){ track('share',{method:'x',content_type:'artifact'}); });
   document.getElementById('sw').addEventListener('click',function(){ track('share',{method:'whatsapp',content_type:'artifact'}); });
   document.getElementById('sa').addEventListener('click',function(){ track('artifacts_open',{from:'swarnakarshana-bhairava'}); });
+  document.getElementById('sp').addEventListener('click',function(){ track('shop_open',{from:'swarnakarshana-bhairava'}); });
   document.getElementById('sc').addEventListener('click',function(){
     var url='https://www.akara.studio/swarnakarshana-bhairava'; track('share',{method:'copy_link',content_type:'artifact'});
     (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){ say('Link copied'); },function(){ prompt('Copy this link',url); });
