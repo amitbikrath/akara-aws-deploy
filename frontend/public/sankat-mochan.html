@@ -60,6 +60,11 @@ h1 i{font-family:'Cormorant Garamond',serif;color:var(--red)}
 .dev.big{font-size:clamp(22px,2.1vw,30px)}
 .meaning{font-style:italic;font-size:20px;font-weight:600;line-height:1.5;margin:20px 0 0;max-width:560px}
 .refrain{font-family:'Tiro Devanagari Hindi',serif;color:var(--red);font-size:21px;margin-top:18px;display:flex;flex-direction:column}
+.buy{display:inline-block;margin-top:24px;font-size:19px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--red);padding-bottom:2px;transition:color .2s ease,transform .16s var(--ease-out)}
+.buy i{color:var(--red)} .buy:active{transform:scale(.97)}
+#shop{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 18px);right:22px;font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--red);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px;opacity:0;transition:opacity 1.2s var(--ease-out) .6s,transform .16s var(--ease-out)}
+body.ready #shop{opacity:.85} #shop:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.buy:hover{color:var(--red)} #shop:hover{opacity:1}}
 .hint{margin-top:26px;font-size:12px;letter-spacing:.4em;text-transform:uppercase;opacity:.6}
 /* phone and tall screens: the painting fills the screen; the text sits on it where there is no face */
 @media (max-aspect-ratio:6/5){
@@ -67,6 +72,8 @@ h1 i{font-family:'Cormorant Garamond',serif;color:var(--red)}
  body.view #panel{opacity:0} #panel{transition:opacity .5s var(--ease-out)}
  #tap{display:block;position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#fbf4e8;text-shadow:0 0 2px rgba(35,26,20,.7),0 0 8px rgba(35,26,20,.45);transition:opacity .6s var(--ease-out);white-space:nowrap;opacity:.8;pointer-events:none}
  body.view #tap,body.seen #tap{opacity:0}
+ #shop{right:14px;top:calc(env(safe-area-inset-top) + 12px);font-size:11px;color:#fbf4e8;text-shadow:0 0 2px rgba(35,26,20,.8),0 0 8px rgba(35,26,20,.5)} body.view #shop{opacity:0}
+ .buy{font-size:17px;margin-top:14px}
  #mandala{display:none}
  #panel{inset:0;width:auto;height:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:block;text-align:center}
  .card{position:absolute;inset:0;align-self:stretch;justify-self:stretch}
@@ -83,7 +90,7 @@ h1 i{font-family:'Cormorant Garamond',serif;color:var(--red)}
 </style></head><body>
 <div id="mandala"></div>
 <div id="stage"><canvas id="art"></canvas><video id="vid" muted loop playsinline preload="auto"></video><video id="morph" muted playsinline preload="auto"></video></div>
-<canvas id="petals"></canvas><div id="haze"></div><p id="tap">Tap to see the painting alone</p>
+<canvas id="petals"></canvas><div id="haze"></div><p id="tap">Tap to see the painting alone</p><a id="shop" href="https://www.akara.studio/shop/sankat-mochan-hanuman-ashtak-metal-poster-aluminium-wall-art">Shop the print</a>
 <div id="panel">
 <article class="card" data-art="0" data-face="0.17,0.27"><div class="fit"><p class="kick">Saṅkaṭamocana Hanumānāṣṭaka</p><h1>When the Chālīsā ends, <i>this begins.</i></h1><p class="body">In many Hanumān temples, this hymn is sung the moment the Chālīsā ends. Eight verses in Avadhī, handed down in the name of Tulsīdās. Seven of them remember a time Hanumān pulled someone out of the dark. The eighth turns to you.</p><p class="hint">Scroll</p></div></article>
 <article class="card" data-art="1" data-face="0.05,0.2;0.32,0.47"><div class="fit"><div class="g1"><p class="kick">Verse 1 · The sun</p><div class="dev"><span class="pr"><span class="h">बाल समय रबि भक्षि लियो तब</span> <span class="h">तीनहुँ लोक भयो अँधियारो ।</span></span><span class="pr"><span class="h">ताहि सों त्रास भयो जग को</span> <span class="h">यह संकट काहु सों जात न टारो ।</span></span><span class="pr"><span class="h">देवन आनि करी बिनती तब</span> <span class="h">छाँड़ि दियो रबि कष्ट निवारो ।</span></span></div></div><div class="g2"><p class="meaning">As a child you swallowed the sun, and the three worlds went dark. The whole world was afraid, and no one could lift this trouble. The gods came and begged you. Then you let the sun go and ended their pain.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ १ ॥</span></div></div></div></article>
@@ -95,7 +102,7 @@ h1 i{font-family:'Cormorant Garamond',serif;color:var(--red)}
 <article class="card" data-art="7" data-face="0.29,0.43"><div class="fit"><div class="g1"><p class="kick">Verse 7 · Ahirāvaṇa</p><div class="dev"><span class="pr"><span class="h">बंधु समेत जबै अहिरावन</span> <span class="h">लै रघुनाथ पताल सिधारो ।</span></span><span class="pr"><span class="h">देबिहिं पूजि भली बिधि सों बलि</span> <span class="h">देउ सबै मिलि मंत्र बिचारो ।</span></span><span class="pr"><span class="h">जाय सहाय भयो तब ही</span> <span class="h">अहिरावन सैन्य समेत सँहारो ।</span></span></div></div><div class="g2"><p class="meaning">Ahirāvaṇa carried Rāma and his brother down to Pātāla. He and his people worshipped the goddess with full rites, then agreed to offer the two as a sacrifice. You went to their help and destroyed Ahirāvaṇa with his army.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ७ ॥</span></div></div></div></article>
 <article class="card" data-art="8" data-face="0.26,0.4"><div class="fit"><div class="g1"><p class="kick">Verse 8 · Your trouble</p><div class="dev"><span class="pr"><span class="h">काज किये बड़ देवन के तुम</span> <span class="h">बीर महाप्रभु देखि बिचारो ।</span></span><span class="pr"><span class="h">कौन सो संकट मोर गरीब को</span> <span class="h">जो तुमसों नहिं जात है टारो ।</span></span><span class="pr"><span class="h">बेगि हरो हनुमान महाप्रभु</span> <span class="h">जो कछु संकट होय हमारो ।</span></span></div></div><div class="g2"><p class="meaning">You did great deeds for the gods, hero, great lord. Look and consider: what trouble of mine, a poor man, is there that you cannot remove? Take it away quickly, great Hanumān, whatever trouble is ours.</p><div class="refrain"><span>को नहिं जानत है जगमें कपि</span><span>संकटमोचन नाम तिहारो ॥ ८ ॥</span></div></div></div></article>
 <article class="card" data-art="0" data-face="0.17,0.27"><div class="fit"><p class="kick">Dohā</p><div class="dev big"><span>लाल देह लाली लसे अरू धरि लाल लँगूर ।</span><span>बज्र देह दानव दलन जय जय जय कपि सूर ॥</span></div><p class="meaning">Red body, red glow, a red tail. A body hard as the vajra, crusher of demons. Victory, victory, victory to the hero among monkeys.</p></div></article>
-<article class="card" data-art="1" data-face="0.05,0.2;0.32,0.47"><div class="fit"><h1>Keep it <i>close.</i></h1><p class="body center">For the day trouble comes. Eight verses and a dohā, sung whole.</p><p class="dev big"><span>जय जय जय कपि सूर</span></p></div></article>
+<article class="card" data-art="1" data-face="0.05,0.2;0.32,0.47"><div class="fit"><h1>Keep it <i>close.</i></h1><p class="body center">For the day trouble comes. Eight verses and a dohā, sung whole.</p><p class="dev big"><span>जय जय जय कपि सूर</span></p><a class="buy" href="https://www.akara.studio/shop/sankat-mochan-hanuman-ashtak-metal-poster-aluminium-wall-art">Hang it on your wall <i>· metal poster</i></a></div></article>
 </div>
 <main id="track"><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div><div class="snap"></div></main>
 <script>
@@ -179,7 +186,7 @@ function lum(a){if(LUM[a])return LUM[a]; const im=imgs[a]; if(!im||!im.complete|
  const d=x.getImageData(0,0,101,180).data, L=new Float32Array(101*180); for(let i=0;i<L.length;i++)L[i]=.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2]; return LUM[a]=L;}
 function tone(){if(!PH.matches)return; const {ox,oy,iH,iW}=box();
  cards.forEach(c=>{const L=lum(+c.dataset.art); if(!L)return; const f=c.firstElementChild;
-  f.querySelectorAll('.kick,.dev,.meaning,.refrain,h1,.body,.hint').forEach(el=>{const r=el.getBoundingClientRect(); let s=0,n=0;
+  f.querySelectorAll('.kick,.dev,.meaning,.refrain,h1,.body,.hint,.buy').forEach(el=>{const r=el.getBoundingClientRect(); let s=0,n=0;
    for(let y=r.top;y<r.bottom;y+=6)for(let x=r.left;x<r.right;x+=6){const u=Math.floor((x-ox)/iW*101),v=Math.floor((y-oy)/iH*180); if(u<0||v<0||u>100||v>179)continue; s+=L[v*101+u];n++;}
    el.dataset.tone=n&&s/n<128?'light':'dark';});});}
 // phone: tap the painting to see it large without the text; tap again to bring the text back
