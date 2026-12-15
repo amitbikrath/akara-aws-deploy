@@ -5,8 +5,8 @@
     ig_tag_post.py <post url or media id> <product id> ... --apply                 # send
 
 Product ids are Meta catalog product ids (posts/META_PRODUCT_TAGS.md, row "<CODE> Meta
-product ids"). A carousel gets the tags on its first slide. A photo tag needs a spot:
-tags sit in a row near the bottom (x spread, y 0.9). A reel takes no spot.
+product ids"). Photos and carousels only (a carousel gets the tags on its first slide; tags sit in a row
+near the bottom). Meta refuses tags on a reel after it is up: tag reels when publishing.
 Stops when a product is not review_status=approved: Meta refuses those tags.
 Token: instagram_long_lived_token in infra/terraform/terraform.tfvars (never printed).
 WHY: no publish step adds tags yet (2026-12-15: RDRA reel + carousel carried none).
@@ -62,6 +62,12 @@ def main():
         first = m["children"]["data"][0]
         target, kind = first["id"], first["media_type"]
     print(f"post {m.get('permalink')} ({m['media_type']}) -> tag media {target} ({kind})")
+    if kind != "IMAGE":
+        # Meta: updated_tags "applies only to images" (IG Media Product Tags reference).
+        # 2026-12-15: RDRA reel -> error 100 / subcode 2207037 for every product.
+        sys.exit("Meta cannot add tags to a reel/video after it is up. Tag it by hand in the "
+                 "Instagram app (Edit -> Tag products), or put product_tags on the REELS "
+                 "container when publishing. Nothing sent.")
 
     elig = call(IG, fields="shopping_product_tag_eligibility").get("shopping_product_tag_eligibility")
     if not elig:
