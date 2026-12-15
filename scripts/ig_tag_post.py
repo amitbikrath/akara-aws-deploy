@@ -5,10 +5,13 @@
     ig_tag_post.py <post url or media id> <product id> ... --apply                 # send
 
 Product ids are Meta catalog product ids (posts/META_PRODUCT_TAGS.md, row "<CODE> Meta
-product ids"). Photos and carousels only (a carousel gets the tags on its first slide; tags sit in a row
-near the bottom). Meta refuses tags on a reel after it is up: tag reels when publishing.
+product ids"). A carousel gets the tags on its first slide; photo tags sit in a row near the bottom.
+A reel takes no spot.
 Stops when a product is not review_status=approved: Meta refuses those tags.
-Token: instagram_long_lived_token in infra/terraform/terraform.tfvars (never printed).
+Token: Meta wants a USER token for this call (IG Media Product Tags reference). Put the
+owner's long-lived user token in ~/.akara/meta_user_token (one line, chmod 600). The Page
+token in terraform.tfvars reads fine but every tag send fails with error 100/2207037
+(2026-12-15, RDRA reel and carousel). Never printed.
 WHY: no publish step adds tags yet (2026-12-15: RDRA reel + carousel carried none).
 """
 import json, re, sys, urllib.error, urllib.parse, urllib.request
@@ -18,7 +21,9 @@ IG = "17841478364914106"
 CATALOG = "2242392293379523"
 G = "https://graph.facebook.com/v21.0/"
 TFVARS = Path(__file__).resolve().parents[1] / "infra/terraform/terraform.tfvars"
-TOKEN = re.search(r'instagram_long_lived_token\s*=\s*"([^"]+)"', TFVARS.read_text()).group(1)
+USER_TOKEN = Path.home() / ".akara/meta_user_token"
+TOKEN = (USER_TOKEN.read_text().strip() if USER_TOKEN.exists() else
+         re.search(r'instagram_long_lived_token\s*=\s*"([^"]+)"', TFVARS.read_text()).group(1))
 
 
 def call(path, data=None, **q):
@@ -62,12 +67,6 @@ def main():
         first = m["children"]["data"][0]
         target, kind = first["id"], first["media_type"]
     print(f"post {m.get('permalink')} ({m['media_type']}) -> tag media {target} ({kind})")
-    if kind != "IMAGE":
-        # Meta: updated_tags "applies only to images" (IG Media Product Tags reference).
-        # 2026-12-15: RDRA reel -> error 100 / subcode 2207037 for every product.
-        sys.exit("Meta cannot add tags to a reel/video after it is up. Tag it by hand in the "
-                 "Instagram app (Edit -> Tag products), or put product_tags on the REELS "
-                 "container when publishing. Nothing sent.")
 
     elig = call(IG, fields="shopping_product_tag_eligibility").get("shopping_product_tag_eligibility")
     if not elig:
@@ -97,6 +96,8 @@ def main():
             t.update(x=round((i + 1) / (len(pids) + 1), 3), y=0.9)
         tags.append(t)
     print("now on post:", call(target + "/product_tags").get("data"))
+    if not USER_TOKEN.exists():
+        print(f"WARNING: no {USER_TOKEN}; using the Page token. Meta refuses tag sends with it.")
     if not apply:
         print("Dry run. Nothing sent. Add --apply to tag:", json.dumps(tags))
         return
