@@ -12,7 +12,15 @@ function handler(event) {
 
   // Shop v3 (2026-12-09): the new shop page answers the old shop URLs, with no redirect hop.
   // /shop, /shop/, /shop/{handle}, /products, /products/{handle}. The page reads the URL itself.
-  if (/^\/(shop|products)(\/[^\/.]+)?\/?$/.test(uri)) {
+  var shop = uri.match(/^\/(shop|products)(\/([^\/.]+))?\/?$/);
+  if (shop) {
+    // 2026-12-16: link-preview bots get a small page with the product's own title and picture
+    // (scripts/shop-og-pages.mjs). Without it every product link showed the shop's T-shirt.
+    var ua = request.headers["user-agent"] ? request.headers["user-agent"].value : "";
+    if (shop[3] && /twitterbot|facebookexternalhit|facebot|meta-externalagent|whatsapp|slackbot|linkedinbot|discordbot|telegrambot|pinterest|skypeuripreview|applebot|redditbot|embedly|iframely|vkshare|bingpreview/i.test(ua)) {
+      request.uri = "/akara/shop-v3/og/" + shop[3] + ".html";
+      return request;
+    }
     request.uri = "/akara/shop-v3/index.html";
     return request;
   }
