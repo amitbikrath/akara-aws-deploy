@@ -30,3 +30,9 @@
 - Menu "Account" went to `akara.studio/#account`, which opened the homepage. It is now "Your orders" → Shopify customer account (same as the header icon).
 - A buyer signed in on akara.studio (`localStorage["akara.auth.tokens"]`, id_token `email`) now gets that email sent in `cartCreate.buyerIdentity.email`, so checkout opens with the email filled in. If Shopify refuses the email, the cart is made again without it.
 - Verified live with a fake signed-in member: checkout email field = the member email. Prototype backup: `juice-store-designs/shop-v3/index.before-account-2026-12-09.html`; live backup `_backup_ship_2026-12-09_102319`.
+
+## 2026-12-16: link previews per product (LIVE)
+- Every /shop/{handle} link showed the shop's T-shirt picture on X/WhatsApp/Facebook.
+- `scripts/shop-og-pages.mjs` writes `frontend/public/akara/shop-v3/og/{handle}.html` (341 pages). Run it after adding products, then `ship.sh` the new pages.
+- `akara-www-url-rewrite` now sends link-preview bots (Twitterbot, facebookexternalhit, WhatsApp, …) to that page; people still get the shop page. Code: `docs/shop-v3-cloudfront-function.js`.
+- Undo: publish the previous code from `_backup_cf_fn_2026-12-16_120342/live.js` (root keys).
