@@ -511,7 +511,7 @@ let loadSeq=0;
 async function loadProducts(){
   const seq=++loadSeq, store=st.region;
   st.loaded=false; st.complete=false; st.failed=false; let out=[],after=null;
-  const keep=()=>out.filter(n=>storeOf(n.tags)===store).map(mapP);
+  const keep=()=>groupArt(out.filter(n=>storeOf(n.tags)===store).map(mapP));
   try{
     for(let k=0;k<10;k++){const d=(await sf(PQ,{a:after,q:store==="US"?"tag:US":"-tag:US"},store)).products; if(seq!==loadSeq) return; out=out.concat(d.nodes);if(k===0){st.products=keep();st.loaded=true;render();}if(!d.pageInfo.hasNextPage)break;after=d.pageInfo.endCursor;}
   }catch(e){ if(seq!==loadSeq) return; console.error(e);toast("Could not load the shop: "+e.message);st.failed=true;}
@@ -541,6 +541,50 @@ function mapP(n){
   return{id:n.id,handle:n.handle,title:n.title,name:st2.name.replace(/\s+—\s+.*$/,""),fullName:st2.name,sub:st2.sub||n.productType,type:ty?ty.id:"home",ptype:n.productType,deity:d?d.id:null,tags:n.tags,
     created:Date.parse(n.createdAt)||0,price:+price.amount,cur:price.currencyCode,cmp:cmp?+cmp.amount:0,imgs,options:n.options,variants:n.variants.nodes,desc:"",html:null,avail:n.availableForSale};
 }
+/* One tile per artwork. Printify makes one Shopify product per material (art print, canvas,
+   framed, metal, acrylic), all with the same title before " | ". Join them into one product
+   with a Material option (Style for clothing). Variant ids stay the same, so the bag and
+   checkout do not change. Options that have one value inside each material (Depth, Paper,
+   frame colour) are implied by the material and are not shown. */
+const normVal=v=>String(v).replace(/[″"]|''/g,"″");
+const areaOf=v=>{const m=String(v).match(/([\d.]+)\D+([\d.]+)/);return m?(+m[1])*(+m[2]):1e9;};
+function groupArt(list){
+  const by=new Map(); list.forEach(p=>{const k=p.fullName.toLowerCase(); if(!by.has(k)) by.set(k,[]); by.get(k).push(p);});
+  const done=new Set();
+  return list.flatMap(p=>{
+    const ms=by.get(p.fullName.toLowerCase()); if(ms.length<2) return [p];
+    if(done.has(ms)) return []; done.add(ms);
+    ms.sort((a,b)=>a.price-b.price);
+    const cloth=ms.every(m=>m.type==="clothing"), MAT=cloth?"Style":"Material";
+    const matOf=m=>(splitTitle(m.title).sub||m.ptype).replace(/ · /g," ");
+    const keepOpt=name=>ms.some(m=>(m.options.find(o=>o.name===name)||{values:[]}).values.length>1);
+    const names=[]; ms.forEach(m=>m.options.forEach(o=>{ if(!names.includes(o.name)&&keepOpt(o.name)) names.push(o.name); }));
+    const variants=ms.flatMap(m=>m.variants.map(v=>{
+      const so=[{name:MAT,value:matOf(m)}].concat(v.selectedOptions.filter(o=>names.includes(o.name)).map(o=>({name:o.name,value:normVal(o.value)})));
+      return Object.assign({},v,{selectedOptions:so,title:so.map(o=>o.value).join(" / "),image:v.image||(m.imgs[0]?{url:m.imgs[0]}:null),_h:m.handle});
+    }));
+    const options=[{name:MAT,values:ms.map(matOf)}].concat(names.map(n=>{
+      const vals=[]; variants.forEach(v=>{const o=v.selectedOptions.find(x=>x.name===n); if(o&&!vals.includes(o.value)) vals.push(o.value);});
+      if(!cloth) vals.sort((a,b)=>areaOf(a)-areaOf(b));
+      /* "8″ x 10″ (Vertical)" → "8″ x 10″" when every value says the same thing. */
+      const suf=vals.map(x=>(x.match(/\s*\((Vertical|Horizontal|Square)\)$/)||[""])[0]);
+      if(suf[0]&&suf.every(x=>x===suf[0])){ const cut=x=>x.slice(0,x.length-suf[0].length);
+        variants.forEach(v=>v.selectedOptions.forEach(o=>{ if(o.name===n&&o.value.endsWith(suf[0])) o.value=cut(o.value); }));
+        variants.forEach(v=>v.title=v.selectedOptions.map(o=>o.value).join(" / "));
+        return {name:n,values:vals.map(cut)}; }
+      return {name:n,values:vals};
+    }));
+    const head=ms[0], cmps=ms.map(m=>m.cmp).filter(Boolean);
+    return [Object.assign({},head,{title:head.fullName,sub:ms.length+(cloth?" styles":" materials")+" · "+ms.map(matOf).map(x=>x.replace(/ (Wall Art|Print|Art Sign)$/,"")).join(", "),
+      ptype:[...new Set(ms.map(m=>m.ptype))].join(", "),tags:[...new Set(ms.flatMap(m=>m.tags))],
+      created:Math.max(...ms.map(m=>m.created)),price:Math.min(...ms.map(m=>m.price)),cmp:cmps.length?Math.max(...cmps):0,
+      options,variants,avail:ms.some(m=>m.avail),group:{mat:MAT,members:ms.map(m=>({handle:m.handle,mat:matOf(m),imgs:m.imgs}))}})];
+  });
+}
+/* A product by its handle, or the joined artwork that holds that handle. */
+const findP=h=>st.products.find(x=>x.handle===h||(x.group&&x.group.members.some(m=>m.handle===h)));
+/* For a joined artwork: the Shopify product of the chosen material (its pictures and text). */
+const memberOf=(p,sel)=>p.group&&(p.group.members.find(m=>m.mat===sel[p.group.mat])||p.group.members[0]);
 const newest=()=>st.products.slice().sort((a,b)=>b.created-a.created);
 const isNew=p=>newest().slice(0,2).includes(p);
 const needsChoice=p=>p.variants.length>1;
@@ -555,7 +599,7 @@ function cardHTML(p,i){
       ${isNew(p)?`<span class="badge">New</span>`:sale?`<span class="badge acc">Sale</span>`:""}
       <img class="main" loading="lazy" decoding="async" src="${esc(img(p.imgs[0],540))}" srcset="${esc(img(p.imgs[0],360))} 360w, ${esc(img(p.imgs[0],540))} 540w, ${esc(img(p.imgs[0],800))} 800w" sizes="(max-width:700px) 50vw, (max-width:1100px) 33vw, 25vw" alt="${esc(p.fullName)}">
       ${alt&&HOVER?`<img class="alt" loading="lazy" decoding="async" src="${esc(img(alt,540))}" srcset="${esc(img(alt,540))} 540w, ${esc(img(alt,800))} 800w" sizes="25vw" alt="">`:""}
-      <button class="quick" data-quick="${esc(p.handle)}" aria-label="${needsChoice(p)?"Choose options for":"Add to bag"} ${esc(p.fullName)}">${needsChoice(p)?(p.type==="clothing"?"Choose size":"Choose size"):"+ Add"}</button>
+      <button class="quick" data-quick="${esc(p.handle)}" aria-label="${needsChoice(p)?"Choose options for":"Add to bag"} ${esc(p.fullName)}">${needsChoice(p)?(p.group?"Choose options":"Choose size"):"+ Add"}</button>
     </div>
     <div class="meta"><span class="t">${esc(p.fullName)}</span><span class="s">${esc(p.sub)}</span>
       <span class="p">${p.variants.length>1&&new Set(p.variants.map(v=>v.price.amount)).size>1?"From ":""}${money(p.price,p.cur)}${sale?`<s>${money(p.cmp,p.cur)}</s>`:""}</span></div>
@@ -754,7 +798,7 @@ function fetchOne(handle){
   return oneWait[handle];
 }
 function openPDP(handle){
-  let p=st.products.find(x=>x.handle===handle)||(st.landed&&st.landed.handle===handle&&st.landed.reg===st.region?st.landed:null);
+  let p=findP(handle)||(st.landed&&st.landed.handle===handle&&st.landed.reg===st.region?st.landed:null);
   if(!p){
     fetchOne(handle).then(n=>{
       if(!location.hash.startsWith("#/p/")||decodeURIComponent(location.hash.slice(4))!==handle) return;
@@ -767,10 +811,27 @@ function openPDP(handle){
   }
   const sel={}; const firstAvail=p.variants.find(v=>v.availableForSale)||p.variants[0];
   (firstAvail?firstAvail.selectedOptions:[]).forEach(o=>{ const opt=p.options.find(x=>x.name===o.name); if(!/size/i.test(o.name)||!opt||opt.values.length===1) sel[o.name]=o.value; });
+  if(p.group){ const m=p.group.members.find(x=>x.handle===handle); if(m) sel[p.group.mat]=m.mat; fitSel(p,sel,p.group.mat); }
   pdpState={p,sel};
   track("view_item",p); seoFor(p);
-  if(p.html===null){ p.html=""; sf(`query($h:String!){product(handle:$h){descriptionHtml}}`,{h:p.handle}).then(d=>{p.html=(d.product&&d.product.descriptionHtml)||""; if(pdpState&&pdpState.p===p&&$("#pdp").classList.contains("on")&&!$("#pdp details")){ const box=$("#pdp .info"); if(box&&p.html) box.insertAdjacentHTML("beforeend",`<details><summary>Details</summary><div class=\"d\">${cleanHTML(p.html)}</div></details>`);} }).catch(()=>{}); }
-  drawPDP(); show("#pdp");
+  loadDesc(p); drawPDP(); show("#pdp");
+}
+/* Product text, fetched once per Shopify product. A joined artwork shows the chosen material's text. */
+const DESC={};
+const descOf=p=>{const h=p.group?memberOf(p,pdpState.sel).handle:p.handle; return DESC[h];};
+function loadDesc(p){
+  const h=p.group?memberOf(p,pdpState.sel).handle:p.handle; if(DESC[h]!==undefined) return; DESC[h]="";
+  sf(`query($h:String!){product(handle:$h){descriptionHtml}}`,{h}).then(d=>{DESC[h]=(d.product&&d.product.descriptionHtml)||""; if(pdpState&&pdpState.p===p&&descOf(p)===DESC[h]&&$("#pdp").classList.contains("on")&&!$("#pdp details")){ const box=$("#pdp .info"); if(box&&DESC[h]) box.insertAdjacentHTML("beforeend",`<details><summary>Details</summary><div class=\"d\">${cleanHTML(DESC[h])}</div></details>`);} }).catch(()=>{});
+}
+/* After a pick: drop other picks that no in-stock variant has together with it, then fill any
+   option that is left with only one choice (for example the one size a material comes in). */
+function fitSel(p,sel,name){
+  const okWith=(a,b)=>p.variants.some(x=>x.availableForSale&&[a,b].every(k=>{const o=x.selectedOptions.find(q=>q.name===k);return !o||o.value===sel[k];}));
+  Object.keys(sel).forEach(k=>{ if(k!==name&&!okWith(name,k)) delete sel[k]; });
+  p.options.forEach(o=>{ if(sel[o.name]) return;
+    const fit=p.variants.filter(x=>x.selectedOptions.every(q=>q.name===o.name||!sel[q.name]||sel[q.name]===q.value));
+    const vals=new Set(fit.map(x=>(x.selectedOptions.find(q=>q.name===o.name)||{}).value).filter(Boolean));
+    if(vals.size===1) sel[o.name]=[...vals][0]; });
 }
 const SIZE_ORDER=["XXS","XS","S","M","L","XL","XXL","2XL","3XL","4XL"];
 function sortVals(o){return /size/i.test(o.name)&&o.values.every(v=>SIZE_ORDER.includes(v))?o.values.slice().sort((a,b)=>SIZE_ORDER.indexOf(a)-SIZE_ORDER.indexOf(b)):o.values;}
@@ -779,25 +840,31 @@ function curVariant(){const {p,sel}=pdpState;return p.variants.find(v=>v.selecte
 function drawPDP(){
   const {p,sel}=pdpState; const v=curVariant();
   const d=DEITIES.find(x=>x.id===p.deity);
-  const opts=p.options.filter(o=>!(o.values.length===1&&/title/i.test(o.name)));
-  const avail=(name,val)=>p.variants.some(x=>x.availableForSale&&x.selectedOptions.every(o=>o.name===name?o.value===val:(!sel[o.name]||sel[o.name]===o.value)));
-  const price=v?+v.price.amount:p.price, cmp=v&&v.compareAtPrice?+v.compareAtPrice.amount:0;
-  const imgs=(v&&v.image&&!p.imgs.includes(v.image.url)?[v.image.url]:[]).concat(p.imgs);
+  const mem=memberOf(p,sel);
+  /* A joined artwork shows only the options the chosen material has. */
+  const opts=p.options.filter(o=>!(o.values.length===1&&/title/i.test(o.name))&&(!mem||o.name===p.group.mat||p.variants.some(x=>x._h===mem.handle&&x.selectedOptions.some(q=>q.name===o.name))));
+  /* The Material pick of a joined artwork is open whenever that material is in stock: picking it drops a size it lacks. */
+  const avail=(name,val)=>p.variants.some(x=>x.availableForSale&&x.selectedOptions.every(o=>o.name===name?o.value===val:(mem&&name===p.group.mat)||!sel[o.name]||sel[o.name]===o.value));
+  /* A joined artwork with no size picked yet: the lowest price of the chosen material. */
+  const fitV=mem&&!v?p.variants.filter(x=>x.selectedOptions.every(o=>!sel[o.name]||sel[o.name]===o.value)).map(x=>+x.price.amount):[];
+  const price=v?+v.price.amount:fitV.length?Math.min(...fitV):p.price, cmp=v&&v.compareAtPrice?+v.compareAtPrice.amount:0;
+  const base=mem?mem.imgs:p.imgs, html=descOf(p);
+  const imgs=(v&&v.image&&!base.includes(v.image.url)?[v.image.url]:[]).concat(base);
   $("#pdp").innerHTML=`<button class="x press" data-close aria-label="Close">✕</button><button class="x press" style="right:58px" data-share aria-label="Share this piece"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><div class="in">
     <div class="gal">${imgs.map(u=>`<img src="${esc(img(u,1100))}" alt="${esc(p.fullName)}">`).join("")}</div>
     <div class="info">
       ${d?`<a class="eyebrow" href="#/d/${d.id}">${d.label} · <span class="deva">${d.dv}</span></a>`:""}
       <h3>${esc(p.fullName)}</h3><div class="s" style="color:var(--mute);font-size:13.5px;margin-top:-8px">${esc(p.sub)}</div>
-      <div class="price">${money(price,p.cur)} ${cmp>price?`<s style="color:var(--mute);font-weight:400;font-size:15px">${money(cmp,p.cur)}</s>`:""}</div>
-      ${opts.map(o=>`<div class="opt"><h5>${esc(o.name)}</h5><div class="vals">${sortVals(o).map(val=>`<button data-opt="${esc(o.name)}" data-val="${esc(val)}" aria-pressed="${sel[o.name]===val}" ${avail(o.name,val)?"":"disabled"}>${esc(val)}</button>`).join("")}</div></div>`).join("")}
+      <div class="price">${fitV.length&&new Set(fitV).size>1?"From ":""}${money(price,p.cur)} ${cmp>price?`<s style="color:var(--mute);font-weight:400;font-size:15px">${money(cmp,p.cur)}</s>`:""}</div>
+      ${opts.map(o=>`<div class="opt"><h5>${esc(o.name)}</h5><div class="vals">${sortVals(o).filter(val=>!mem||o.name===p.group.mat||p.variants.some(x=>x._h===mem.handle&&x.selectedOptions.some(q=>q.name===o.name&&q.value===val))).map(val=>`<button data-opt="${esc(o.name)}" data-val="${esc(val)}" aria-pressed="${sel[o.name]===val}" ${avail(o.name,val)?"":"disabled"}>${esc(val)}</button>`).join("")}</div></div>`).join("")}
       ${p.type==="clothing"?`<div class="fit">Oversized and French Terry tees drop at the shoulder; Supima is a regular fit. <a href="#fit" data-scroll="fit" data-close style="text-decoration:underline">Fit guide</a></div>`:""}
       <button class="btn solid block" id="addBtn" ${v&&!v.availableForSale?"disabled":""}>${!v?"Select a "+(opts.find(o=>!sel[o.name])||{name:"option"}).name.toLowerCase():v.availableForSale?"Add to bag — "+money(price,p.cur):"Sold out in this option"}</button>
       <div class="facts">
         ${st.region==="US"?"<div>✓ Free shipping across the United States</div><div>✓ Printed to order in the USA</div><div>✓ Card checkout · charged in INR</div>":"<div>✓ Free shipping across India · 5–8 business days</div><div>✓ Printed to order in India</div><div>✓ 7-day replacement for damage or misprint</div><div>✓ Prepaid: UPI, card or netbanking · no cash on delivery</div>"}
         <div>✓ Questions? <a href="https://wa.me/919993518528?text=${encodeURIComponent("Question about "+p.fullName)}" target="_blank" rel="noopener" style="text-decoration:underline">WhatsApp us</a></div>
       </div>
-      ${p.html?`<details><summary>Details</summary><div class="d">${cleanHTML(p.html)}</div></details>`:""}
-      <div class="rev">Bought this? <a href="https://${SHOP.domain}/products/${encodeURIComponent(p.handle)}#judgeme_product_reviews" target="_blank" rel="noopener">Write a review →</a></div>
+      ${html?`<details><summary>Details</summary><div class="d">${cleanHTML(html)}</div></details>`:""}
+      <div class="rev">Bought this? <a href="https://${SHOP.domain}/products/${encodeURIComponent(mem?mem.handle:p.handle)}#judgeme_product_reviews" target="_blank" rel="noopener">Write a review →</a></div>
     </div></div>`;
 }
 
@@ -943,7 +1010,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.clear!==undefined){ st.type="all"; st.deity="all"; refreshResults(); return; }
   if(t.dataset.deityall){ st.deity=t.dataset.deityall; }
   if(t.dataset.lane){ const l=$("#lane"); l.scrollBy({left:(+t.dataset.lane)*l.clientWidth*.8,behavior:"smooth"}); return; }
-  if(t.dataset.opt){ pdpState.sel[t.dataset.opt]=t.dataset.val; const v=curVariant(); if(v&&!v.availableForSale){ const alt=pdpState.p.variants.find(x=>x.availableForSale&&x.selectedOptions.some(o=>o.name===t.dataset.opt&&o.value===t.dataset.val)); if(alt) alt.selectedOptions.forEach(o=>pdpState.sel[o.name]=o.value);} const g=$("#pdp .gal"),gx=g?g.scrollLeft:0,dop=!!$("#pdp details[open]"),sy=$("#pdp").scrollTop; drawPDP(); const g2=$("#pdp .gal"); if(g2) g2.scrollLeft=gx; if(dop&&$("#pdp details")) $("#pdp details").open=true; $("#pdp").scrollTop=sy; return; }
+  if(t.dataset.opt){ pdpState.sel[t.dataset.opt]=t.dataset.val; if(pdpState.p.group){ fitSel(pdpState.p,pdpState.sel,t.dataset.opt); loadDesc(pdpState.p); } const v=curVariant(); if(v&&!v.availableForSale){ const alt=pdpState.p.variants.find(x=>x.availableForSale&&x.selectedOptions.some(o=>o.name===t.dataset.opt&&o.value===t.dataset.val)); if(alt) alt.selectedOptions.forEach(o=>pdpState.sel[o.name]=o.value);} const g=$("#pdp .gal"),gx=g?g.scrollLeft:0,dop=!!$("#pdp details[open]"),sy=$("#pdp").scrollTop; drawPDP(); const g2=$("#pdp .gal"); if(g2) g2.scrollLeft=gx; if(dop&&$("#pdp details")) $("#pdp details").open=true; $("#pdp").scrollTop=sy; return; }
   if(t.id==="addBtn"){ const v=curVariant(); if(!v){ const miss=[...$("#pdp").querySelectorAll(".opt .vals")].find(x=>!x.querySelector("[aria-pressed=true]")); if(miss){miss.classList.remove("shake");void miss.offsetWidth;miss.classList.add("shake");miss.scrollIntoView({block:"center",behavior:"smooth"});} return; } addToCart(pdpState.p,v); return; }
   if(t.id==="checkout"){ checkout(); return; }
   if(t.dataset.inc||t.dataset.dec){ const id=t.dataset.inc||t.dataset.dec; const l=st.cart.find(x=>x.v===id); if(l){ l.q+=t.dataset.inc?1:-1; if(l.q<=0) st.cart=st.cart.filter(x=>x!==l);} saveCart(); drawCart(); return; }
