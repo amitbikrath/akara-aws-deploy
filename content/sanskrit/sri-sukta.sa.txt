@@ -1,6 +1,6 @@
 # source: https://sa.wikisource.org/wiki/श्रीसूक्तम् (section "अन्यः पाठः"), fetched 2026-12-21.
-# Verses 1-4 and 10 only. Cross-checked letter for letter with bhaktiras.net/stotram/sri-suktam (same day).
-# sanskritdocuments.org answered error 500 on 2026-12-21: re-fetch from there before a full Śrī Sūkta work. Do not edit by hand.
+# Verses 1-4 and 10 only. All 10 half-lines re-checked by script against that page (action=raw) on 2026-12-21.
+# Second text: verse 3 also matched bhaktiras.net/stotram/sri-suktam. sanskritdocuments.org gave error 500: re-fetch there before a full Śrī Sūkta work. Do not edit by hand.
 हिरण्यवर्णां हरिणीं सुवर्णरजतस्रजाम् ।
 चन्द्रां हिरण्मयीं लक्ष्मीं जातवेदो म आवह ॥१॥
 तां म आवह जातवेदो लक्ष्मीमनपगामिनीम् ।
