@@ -175,8 +175,8 @@ function TopNav(){
   // Old links to /#artifacts (the shelf that came before the page) go to /artifacts.
   nhE(()=>{ if(window.location.hash === "#artifacts") window.location.replace("/artifacts"); }, []);
   const items = [
-    { id:"wallpapers",    label:"Wallpapers" },
     // Darśana is its own page (/darshan): browse by deity, bhava and colour.
+    // No "Wallpapers" item (2026-12-21): the wallpaper view is a toggle inside Darśana.
     { id:"darshan",       label:"Darśana", href:"/darshan" },
     // Shop is its own page (/shop, the Murti single page), not the home strip.
     { id:"shop",          label:"Shop", href:"/shop" },

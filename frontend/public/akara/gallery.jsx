@@ -269,6 +269,20 @@ function GalleryPage({ onClose, openItemId }){
           -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
         .gl-chip-scroll::-webkit-scrollbar{display:none}
         .gl-chip-scroll>*{flex-shrink:0;white-space:nowrap}
+        .gl-vtog{display:inline-flex;align-items:baseline;gap:10px;margin-top:6px;
+          font-family:var(--mono);font-size:9px;letter-spacing:.32em;text-transform:uppercase;
+          animation:glVtogIn 1.2s cubic-bezier(.22,.61,.36,1) both}
+        .gl-vtog a,.gl-vtog span{position:relative;padding-bottom:4px;text-decoration:none}
+        .gl-vtog a{color:rgba(255,255,255,.42);transition:color .9s cubic-bezier(.22,.61,.36,1)}
+        .gl-vtog a:hover{color:var(--gold)}
+        .gl-vtog .on{color:var(--gold)}
+        .gl-vtog .on::after{content:"";position:absolute;left:0;right:.32em;bottom:0;height:1px;
+          background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold) 80%,transparent);
+          transform-origin:center;animation:glVtogLine 1.4s .3s cubic-bezier(.22,.61,.36,1) both}
+        .gl-vtog i{font-style:normal;color:rgba(197,160,89,.45)}
+        @keyframes glVtogIn{from{opacity:0}to{opacity:1}}
+        @keyframes glVtogLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+        @media (prefers-reduced-motion:reduce){.gl-vtog,.gl-vtog .on::after{animation:none}}
         @keyframes glDrawerIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
         @media (max-width: 720px){
           .gl-nav-row{padding:12px 16px 6px !important}
@@ -328,6 +342,12 @@ function GalleryPage({ onClose, openItemId }){
           <span className="mono" style={{ fontSize:9, letterSpacing:".35em", color:"rgba(255,255,255,.4)", textTransform:"uppercase" }}>
             {filtered.length} / {sourceItems.length} works
           </span>
+          {/* quiet view toggle: Darśana is the hero gallery, this colour gallery is the wallpaper view */}
+          <nav className="gl-vtog" aria-label="Gallery view">
+            <a href="/darshan" data-track="view_toggle_darshan">Darśana</a>
+            <i aria-hidden>·</i>
+            <span className="on" aria-current="page">Wallpapers</span>
+          </nav>
         </div>
 
         {/* close */}

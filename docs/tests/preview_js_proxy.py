@@ -1,4 +1,4 @@
-# Preview proxy: local /akara/*.jsx from disk, everything else from live akara.studio.
+# Preview proxy: local /akara/*.js and *.css from disk, everything else from live akara.studio.
 import http.server, urllib.request, os, sys, time
 LOCAL = "/Volumes/AKARA SSD/projects/akara-aws-deploy/akara/frontend/public"
 LIVE = "https://www.akara.studio"
@@ -6,10 +6,10 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         local = os.path.join(LOCAL, path.lstrip("/"))
-        if path.startswith("/akara/") and path.endswith(".js") and os.path.isfile(local):
-            pass
+        if path.startswith("/akara/") and path.endswith((".js", ".css")) and os.path.isfile(local):
             data = open(local, "rb").read()
-            self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.send_header("Cache-Control", "no-store")
+            ct = "text/css" if path.endswith(".css") else "application/javascript"
+            self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
         try:
             req = urllib.request.Request(LIVE + self.path, headers={"User-Agent": "akara-preview"})

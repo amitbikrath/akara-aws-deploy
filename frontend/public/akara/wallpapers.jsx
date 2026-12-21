@@ -2,17 +2,11 @@
 
 const { useState: wpS, useRef: wpR, useEffect: wpE } = React;
 
-// Tile click behaves like a hyperlink: open the wallpaper gallery and auto-
-// expand this image. The gallery → lightbox flow is the single source of
-// truth; landing-page tiles are just entry points into it.
-function openWallpaperInGallery(w, e){
-  const r = e && e.currentTarget && e.currentTarget.getBoundingClientRect
-    ? e.currentTarget.getBoundingClientRect()
-    : null;
-  const origin = r
-    ? { x: r.left + r.width/2, y: r.top + r.height/2 }
-    : { x: window.innerWidth/2, y: window.innerHeight/2 };
-  window.__openGallery && window.__openGallery(origin, { openItemId: w.id });
+// Tile click behaves like a hyperlink: open this image in Darśana (/darshan?a=id).
+// Darśana is the hero gallery (2026-12-21); both galleries read the same catalog ids,
+// and darshan.js opens the work named by ?a= on load.
+function openWallpaperInDarshan(w){
+  window.location.href = "/darshan?a=" + encodeURIComponent(w.id);
 }
 
 function WpTile({ w, idx, featured }){
@@ -23,10 +17,11 @@ function WpTile({ w, idx, featured }){
     <article ref={ref}
       onMouseEnter={()=>setHover(true)}
       onMouseLeave={()=>setHover(false)}
-      onClick={(e)=>openWallpaperInGallery(w, e)}
+      onClick={()=>openWallpaperInDarshan(w)}
+      data-track="darshan_entry_tile"
       role="button"
       tabIndex={0}
-      onKeyDown={(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openWallpaperInGallery(w, e); } }}
+      onKeyDown={(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openWallpaperInDarshan(w); } }}
       style={{
         position:"relative",
         aspectRatio: featured ? "4/5" : "3/4",
@@ -132,40 +127,39 @@ function WallpapersSection({ tweaks }){
             <p style={{ color:"var(--ice-muted)", fontSize:17, lineHeight:1.6, fontWeight:300, margin:0, maxWidth:480 }}>
               Every wallpaper ships in <span style={{ color:"var(--gold)" }}>five device-exact crops</span> — iPhone, iPad, Mac, Android, lock-screen. Calibrated in P3, colour-graded for OLED, and always free for personal devices.
             </p>
-            <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
-              <button
+            <div style={{ display:"flex", gap:12, flexWrap:"wrap", alignItems:"center" }}>
+              {/* Darśana is the hero door; the old colour gallery is the quiet "Wallpaper view". */}
+              <a href="/darshan" data-track="darshan_entry_gallery"
+                style={{
+                  position:"relative",
+                  padding:"16px 26px",
+                  background:"linear-gradient(135deg, var(--gold) 0%, #d9b876 50%, var(--gold) 100%)",
+                  color:"#0a0a0a", textDecoration:"none",
+                  borderRadius:999,
+                  fontFamily:"var(--mono)", fontSize:10, letterSpacing:".3em", textTransform:"uppercase", fontWeight:700,
+                  boxShadow:"0 10px 30px rgba(197,160,89,.3), inset 0 1px 0 rgba(255,255,255,.3)",
+                  overflow:"hidden", display:"inline-flex", alignItems:"center",
+                  transition:"transform .3s var(--ease-out), box-shadow .3s",
+                }}
+                onMouseEnter={(e)=>{ e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 16px 40px rgba(197,160,89,.45), inset 0 1px 0 rgba(255,255,255,.4)"; }}
+                onMouseLeave={(e)=>{ e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.boxShadow="0 10px 30px rgba(197,160,89,.3), inset 0 1px 0 rgba(255,255,255,.3)"; }}>
+                ✦ &nbsp; Enter the Darśana &nbsp; →
+              </a>
+              <button data-track="wallpaper_view_entry"
                 onClick={(e)=>{
                   const r = e.currentTarget.getBoundingClientRect();
                   window.__openGallery && window.__openGallery({ x: r.left + r.width/2, y: r.top + r.height/2 });
                 }}
                 style={{
-                  position:"relative",
-                  padding:"16px 26px",
-                  background:"linear-gradient(135deg, var(--gold) 0%, #d9b876 50%, var(--gold) 100%)",
-                  color:"#0a0a0a",
-                  border:"none", borderRadius:999,
-                  fontFamily:"var(--mono)", fontSize:10, letterSpacing:".3em", textTransform:"uppercase", fontWeight:700,
-                  cursor:"pointer",
-                  boxShadow:"0 10px 30px rgba(197,160,89,.3), inset 0 1px 0 rgba(255,255,255,.3)",
-                  overflow:"hidden",
-                  transition:"transform .3s var(--ease-out), box-shadow .3s",
-                }}
-                onMouseEnter={(e)=>{ e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 16px 40px rgba(197,160,89,.45), inset 0 1px 0 rgba(255,255,255,.4)"; }}
-                onMouseLeave={(e)=>{ e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.boxShadow="0 10px 30px rgba(197,160,89,.3), inset 0 1px 0 rgba(255,255,255,.3)"; }}>
-                <span style={{ display:"inline-flex", alignItems:"center", gap:12 }}>
-                  ✦ &nbsp; Enter the Gallery &nbsp; →
-                </span>
-              </button>
-              <a href="/darshan" data-track="darshan_entry_gallery"
-                style={{
                   padding:"16px 24px", border:"1px solid rgba(197,160,89,.55)", borderRadius:999, color:"var(--gold)",
-                  fontFamily:"var(--mono)", fontSize:10, letterSpacing:".3em", textTransform:"uppercase", textDecoration:"none",
+                  background:"transparent", cursor:"pointer",
+                  fontFamily:"var(--mono)", fontSize:10, letterSpacing:".3em", textTransform:"uppercase",
                   display:"inline-flex", alignItems:"center", transition:"border-color 1s var(--ease-out), background 1s var(--ease-out)",
                 }}
                 onMouseEnter={(e)=>{ e.currentTarget.style.background="rgba(197,160,89,.1)"; e.currentTarget.style.borderColor="var(--gold)"; }}
                 onMouseLeave={(e)=>{ e.currentTarget.style.background="transparent"; e.currentTarget.style.borderColor="rgba(197,160,89,.55)"; }}>
-                Enter the Darśana &nbsp; →
-              </a>
+                Wallpaper view
+              </button>
             </div>
           </div>
         </div>

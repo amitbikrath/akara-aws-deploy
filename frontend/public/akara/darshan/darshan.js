@@ -12,6 +12,19 @@
   document.addEventListener('contextmenu',function(e){if(onArt(e))e.preventDefault()});
   document.addEventListener('dragstart',function(e){if(onArt(e))e.preventDefault()});
 })();
+// Quiet view toggle (2026-12-21): Darśana is the hero gallery; "Wallpapers" opens the
+// homepage colour gallery (/#gallery), which carries the same toggle back. One copy sits
+// in the top bar (wide screens); on phones the bar is full, so a copy heads <main>.
+(function(){
+  function tog(cls){
+    var n = document.createElement('nav'); n.className = 'vtog ' + cls; n.setAttribute('aria-label', 'Gallery view');
+    n.innerHTML = '<span class="on" aria-current="page">Darśana</span><i aria-hidden="true">·</i>' +
+      '<a href="/#gallery" data-track="view_toggle_wallpapers">Wallpapers</a>';
+    return n;
+  }
+  var r = document.querySelector('.top-r'); if (r) r.insertBefore(tog('vtog-top'), r.firstChild);
+  var m = document.querySelector('main'); if (m) m.insertBefore(tog('vtog-main'), m.firstChild);
+})();
 (function(){
   var D = window.DARSHAN, $ = function(s){ return document.querySelector(s); };
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };

@@ -40,6 +40,25 @@ img{display:block;max-width:100%}
 .brand b{font:italic 400 22px/1 var(--display);letter-spacing:-.01em;white-space:nowrap}
 .top-r{display:flex;align-items:center;gap:14px}
 .themes{display:flex;gap:8px;align-items:center}
+/* Quiet view toggle: Darśana (here) · Wallpapers (/#gallery). Small caps, hairline under the
+   active word, slow fade in. Top bar on wide screens; heads <main> on phones. */
+.vtog{display:inline-flex;align-items:baseline;gap:10px;font:500 10px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;
+  white-space:nowrap;animation:vtog-in 1.2s var(--ease-calm) both}
+.vtog a,.vtog span{position:relative;padding:6px 0 5px}
+.vtog a{color:var(--muted);transition:color .9s var(--ease-calm)}
+.vtog .on{color:var(--gold)}
+.vtog .on::after{content:"";position:absolute;left:0;right:.24em;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold) 80%,transparent);animation:vtog-line 1.4s .3s var(--ease-calm) both}
+.vtog i{font-style:normal;color:var(--line)}
+.vtog-top{margin-right:6px;padding-right:18px;border-right:1px solid var(--line)}
+.vtog-main{display:none}
+@media (hover:hover) and (pointer:fine){ .vtog a:hover{color:var(--gold)} }
+@keyframes vtog-in{from{opacity:0}to{opacity:1}}
+@keyframes vtog-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:860px){
+  .vtog-top{display:none}
+  .vtog-main{display:flex;justify-content:center;padding:14px 14px 0}
+}
 .themes button{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);box-shadow:inset 0 0 0 3px var(--bg);transition:transform .16s var(--ease-ui)}
 .themes button:active{transform:scale(.92)}
 .themes button[aria-pressed="true"]{outline:1.5px solid var(--gold);outline-offset:2px}
