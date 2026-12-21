@@ -294,10 +294,25 @@ footer .big{font-weight:700;letter-spacing:.3em;font-size:22px}
 .pdp .pbar .sp{flex:1}
 .pdp .pbar .x{position:static}
 .pdp .in{max-width:1240px;margin:0 auto;grid-template-columns:1.2fr 1fr;gap:44px;padding:28px 18px 72px;align-items:start}
-.pdp .gal{border-radius:16px;position:sticky;top:84px}
+.pdp .gcol{position:sticky;top:84px;min-width:0}
+.pdp .gal{border-radius:16px}
+.pdp .galw{position:relative}
+.pdp .gnav{position:absolute;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--surface) 86%,transparent);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.16);transition:opacity .4s ease,transform .4s var(--ease-out);z-index:2}
+.pdp .gnav.prev{left:12px}.pdp .gnav.next{right:12px}
+.pdp .gnav:disabled{opacity:0;pointer-events:none}
+.pdp .gnav:hover{transform:scale(1.06)}
+.pdp .gcount{position:absolute;top:12px;right:12px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(0,0,0,.55);color:#fff;letter-spacing:.04em;z-index:2}
+.pdp .gdots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:7px;z-index:2}
+.pdp .gdots button{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.25);transition:width .5s var(--ease-out),background-color .4s ease}
+.pdp .gdots button[aria-current=true]{width:22px;border-radius:999px;background:#fff}
+.pdp .gthumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.pdp .gthumbs::-webkit-scrollbar{display:none}
+.pdp .gthumbs button{flex:0 0 64px;height:80px;border-radius:10px;overflow:hidden;border:2px solid transparent;opacity:.6;transition:opacity .4s ease,border-color .4s ease}
+.pdp .gthumbs button[aria-current=true]{border-color:var(--ink);opacity:1}
+.pdp .gthumbs img{width:100%;height:100%;object-fit:cover}
 .pdp .info{padding:6px 0}
 .pdp h3{font-size:clamp(26px,3vw,36px)}
-@media (max-width:760px){.sheet.pdp{left:0;right:0;top:0;bottom:0;max-height:none;border-radius:0;transform:translateY(28px);opacity:0}.sheet.pdp.on{transform:none;opacity:1}.pdp .in{grid-template-columns:1fr;gap:0;padding:0 0 40px}.pdp .gal{border-radius:0;position:static}.pdp .info{padding:20px 18px 28px}}
+@media (max-width:760px){.sheet.pdp{left:0;right:0;top:0;bottom:0;max-height:none;border-radius:0;transform:translateY(28px);opacity:0}.sheet.pdp.on{transform:none;opacity:1}.pdp .in{grid-template-columns:1fr;gap:0;padding:0 0 40px}.pdp .gcol{position:static}.pdp .gal{border-radius:0}.pdp .gthumbs{display:none}.pdp .gnav{width:36px;height:36px;margin-top:-18px}.pdp .info{padding:20px 18px 28px}}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 .pdp .fit{font-size:12.5px;color:var(--mute);margin-top:8px}
 .pdp details summary{cursor:pointer;font-weight:600;font-size:13.5px}
@@ -863,7 +878,10 @@ function drawPDP(){
   const base=mem?mem.imgs:p.imgs, html=descOf(p);
   const imgs=(v&&v.image&&!base.includes(v.image.url)?[v.image.url]:[]).concat(base);
   $("#pdp").innerHTML=`<div class="pbar"><button class="back press" data-close aria-label="Back to the shop"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>Back to shop</button><span class="sp"></span><button class="x press" data-share aria-label="Share this piece"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button class="x press" data-close aria-label="Close">✕</button></div><div class="in">
-    <div class="gal">${imgs.map(u=>`<img src="${esc(img(u,1100))}" alt="${esc(p.fullName)}">`).join("")}</div>
+    <div class="gcol"><div class="galw"><div class="gal" tabindex="0" aria-label="Photos of ${esc(p.fullName)}">${imgs.map((u,i)=>`<img src="${esc(img(u,1100))}" alt="${esc(p.fullName)}${imgs.length>1?" — photo "+(i+1)+" of "+imgs.length:""}">`).join("")}</div>
+      ${imgs.length>1?`<button class="gnav prev press" data-gal="-1" aria-label="Previous photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><button class="gnav next press" data-gal="1" aria-label="Next photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="gcount" aria-hidden="true">1 / ${imgs.length}</div><div class="gdots">${imgs.map((_,i)=>`<button data-gdot="${i}" aria-label="Photo ${i+1} of ${imgs.length}" aria-current="${i===0}"></button>`).join("")}</div>`:""}</div>
+      ${imgs.length>1?`<div class="gthumbs">${imgs.map((u,i)=>`<button data-gdot="${i}" aria-label="Photo ${i+1} of ${imgs.length}" aria-current="${i===0}"><img src="${esc(img(u,200))}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
     <div class="info">
       ${d?`<a class="eyebrow" href="#/d/${d.id}">${d.label} · <span class="deva">${d.dv}</span></a>`:""}
       <h3>${esc(p.fullName)}</h3><div class="s" style="color:var(--mute);font-size:13.5px;margin-top:-8px">${esc(p.sub)}</div>
@@ -878,7 +896,19 @@ function drawPDP(){
       ${html?`<details><summary>Details</summary><div class="d">${cleanHTML(html)}</div></details>`:""}
       <div class="rev">Bought this? <a href="https://${SHOP.domain}/products/${encodeURIComponent(mem?mem.handle:p.handle)}#judgeme_product_reviews" target="_blank" rel="noopener">Write a review →</a></div>
     </div></div>`;
+  const g=$("#pdp .gal"); if(g&&!g.dataset.sync){ g.dataset.sync=1; g.addEventListener("scroll",()=>{ cancelAnimationFrame(g._raf); g._raf=requestAnimationFrame(syncGal); },{passive:true}); }
+  setTimeout(syncGal,0);
 }
+/* Photo gallery: arrows, dots, "2 / 5" and thumbnails follow the photo in view (swipe, arrows, keys). */
+function galIndex(){ const g=$("#pdp .gal"); return g&&g.clientWidth?Math.round(g.scrollLeft/g.clientWidth):0; }
+/* Where the gallery is going: during a smooth scroll, a second click counts from there, not from mid-way. */
+function galGoal(){ const g=$("#pdp .gal"); return g&&g._t!=null?g._t:galIndex(); }
+function syncGal(){ const g=$("#pdp .gal"); if(!g) return; const n=g.children.length, i=Math.min(galIndex(),n-1); if(g._t===i) g._t=null;
+  $("#pdp").querySelectorAll("[data-gdot]").forEach(b=>b.setAttribute("aria-current",+b.dataset.gdot===i));
+  const c=$("#pdp .gcount"); if(c) c.textContent=(i+1)+" / "+n;
+  const pv=$("#pdp .gnav.prev"), nx=$("#pdp .gnav.next"); if(pv) pv.disabled=i<=0; if(nx) nx.disabled=i>=n-1;
+  const th=$("#pdp .gthumbs [aria-current=true]"); if(th&&th.parentNode.scrollWidth>th.parentNode.clientWidth) th.parentNode.scrollTo({left:th.offsetLeft-th.parentNode.clientWidth/2+th.clientWidth/2,behavior:reduce?"auto":"smooth"}); }
+function goGal(i){ const g=$("#pdp .gal"); if(!g) return; i=Math.max(0,Math.min(g.children.length-1,i)); g._t=i; clearTimeout(g._tt); g._tt=setTimeout(()=>{g._t=null;},900); g.scrollTo({left:i*g.clientWidth,behavior:reduce?"auto":"smooth"}); if(reduce) syncGal(); }
 
 /* ================= Cart ================= */
 function saveCart(quiet){ls.set("ak3.cart",JSON.stringify(st.cart)); const n=st.cart.filter(l=>l.reg===st.region).reduce((a,l)=>a+l.q,0); const c=$("#cartCount"); c.textContent=n; if(quiet) return; c.classList.add("bump"); setTimeout(()=>c.classList.remove("bump"),250);}
@@ -1022,6 +1052,8 @@ document.addEventListener("click",e=>{
   if(t.dataset.clear!==undefined){ st.type="all"; st.deity="all"; refreshResults(); return; }
   if(t.dataset.deityall){ st.deity=t.dataset.deityall; }
   if(t.dataset.lane){ const l=$("#lane"); l.scrollBy({left:(+t.dataset.lane)*l.clientWidth*.8,behavior:"smooth"}); return; }
+  if(t.dataset.gal){ goGal(galGoal()+(+t.dataset.gal)); return; }
+  if(t.dataset.gdot!==undefined){ goGal(+t.dataset.gdot); return; }
   if(t.dataset.opt){ pdpState.sel[t.dataset.opt]=t.dataset.val; if(pdpState.p.group){ fitSel(pdpState.p,pdpState.sel,t.dataset.opt); loadDesc(pdpState.p); } const v=curVariant(); if(v&&!v.availableForSale){ const alt=pdpState.p.variants.find(x=>x.availableForSale&&x.selectedOptions.some(o=>o.name===t.dataset.opt&&o.value===t.dataset.val)); if(alt) alt.selectedOptions.forEach(o=>pdpState.sel[o.name]=o.value);} const g=$("#pdp .gal"),gx=g?g.scrollLeft:0,dop=!!$("#pdp details[open]"),sy=$("#pdp").scrollTop; drawPDP(); const g2=$("#pdp .gal"); if(g2) g2.scrollLeft=gx; if(dop&&$("#pdp details")) $("#pdp details").open=true; $("#pdp").scrollTop=sy; return; }
   if(t.id==="addBtn"){ const v=curVariant(); if(!v){ const miss=[...$("#pdp").querySelectorAll(".opt .vals")].find(x=>!x.querySelector("[aria-pressed=true]")); if(miss){miss.classList.remove("shake");void miss.offsetWidth;miss.classList.add("shake");miss.scrollIntoView({block:"center",behavior:"smooth"});} return; } addToCart(pdpState.p,v); return; }
   if(t.id==="checkout"){ checkout(); return; }
@@ -1042,7 +1074,8 @@ document.addEventListener("click",e=>{
 $("#scrim").addEventListener("click",()=>{hideAll();closePDP();});
 document.addEventListener("change",e=>{ if(e.target.id==="sort"){ st.sort=e.target.value; refreshResults(); } });
 $("#q").addEventListener("input",e=>drawSearch(e.target.value));
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"){hideAll();closePDP();} if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();$("#searchBtn").click();} });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){hideAll();closePDP();}
+  if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&$("#pdp").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); goGal(galGoal()+(e.key==="ArrowLeft"?-1:1)); } if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();$("#searchBtn").click();} });
 function refreshResults(){ const f=$("#fbar"); if(f) f.innerHTML=fbarHTML(); const s=$("#sort"); if(s) s.value=st.sort; const r=$("#results"); if(r){ r.innerHTML=resultsHTML(); observe(); } }
 function setTheme(id){
   st.theme=id; try{localStorage.setItem("ak3.theme2",id)}catch(e){}
