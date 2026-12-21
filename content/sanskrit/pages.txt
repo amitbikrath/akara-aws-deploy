@@ -3,3 +3,4 @@
 frontend/public/rudrashtakam.html
 frontend/public/swarnakarshana-bhairava.html
 frontend/public/sankat-mochan.html
+frontend/public/journal/gajalakshmi-painting-meaning-and-where-to-hang.html

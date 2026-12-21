@@ -24,13 +24,13 @@ Stand at the door of an old temple and look up before you step over the sill. On
 
 That is Gajalakṣmī: Lakṣmī of the elephants. This is the picture we chose to make, and this page says why, and where she can go in your home.
 
-## The line that put elephants beside her
+## The line with elephants in it
 
 The Śrī Sūkta is a hymn to Śrī kept in the *khila*, the appendix, of the Ṛgveda. Its third verse describes how she comes:
 
 > अश्वपूर्वां रथमध्यां हस्तिनादप्रबोधिनीम् ।
 > श्रियं देवीमुपह्वये श्रीर्मा देवी जुषताम् ॥
-> *Horses before her, chariots in her midst, woken by the trumpeting of elephants: that goddess Śrī I call near. May Śrī take pleasure in me.*
+> *Horses before her, she in the midst of chariots, woken by the trumpeting of elephants: that goddess Śrī I call near. May Śrī take pleasure in me.*
 
 Read it slowly and you hear a procession. First hooves, then wheels, then the sound that tells a whole town a queen is at the gate. The elephants are not decoration. They are the announcement.
 
@@ -38,9 +38,9 @@ The verse before it holds the real request. The poet asks the fire to bring him 
 
 ## Why she sits over doorways
 
-The heritage researcher Alkesh Zaveri has collected more than four thousand images of this one form. In an interview with [Indica Today](https://www.indica.today/conversations/gajalakshmi-the-symbol-of-all-that-is-prosperous-and-auspicious/) he describes the best-known version, Abhiṣeka Lakṣmī, in which two elephants pour water over the goddess with raised trunks, and he ties it to the story of her rising from the churned ocean. He notes that the form is carved at the Sanchi stupa, and that it sits again and again on the lintels of temple doors.
+Alkesh Zaveri, who has spent years studying Gajalakṣmī imagery across India, has collected more than four thousand images of this one form. In an interview with [Indica Today](https://www.indica.today/conversations/gajalakshmi-the-symbol-of-all-that-is-prosperous-and-auspicious/) he describes the best-known version, Abhiṣeka Lakṣmī, in which two elephants pour water over the goddess with raised trunks, and he ties it to the story of her rising from the churned ocean. He notes that the form is carved at the Sanchi stupa, and that it sits again and again on the lintels of temple doors.
 
-His reading of the doorway is the part that stayed with us. A person who passes under her, he says, enters the house having put something down.
+His reading of the doorway is the part that stayed with us. Such a doorway motif, he says, helps a person enter the house and shed what is negative.
 
 ## What is in our picture
 
@@ -65,20 +65,20 @@ What follows is **household vastu custom**. It is not from the Śrī Sūkta, and
 
 - **North-east.** Custom gives the *īśāna* corner to the gods. A Lakṣmī image is most often placed there.
 - **North.** Custom calls the north Kubera's side, the keeper of wealth. Many homes hang Lakṣmī on the north wall for that reason.
-- **Her face.** Custom has her look east or north, and not south.
+- **Her face.** Most guides have her face east. Some say north, some west. All the ones we read say not south.
 
 ### Room by room
 
 - **Main door.** The temple carvers put her over the doorway. Vastu guides for the home do not all agree: some keep the image deeper inside the house. If you hang her at the entrance, let her look in, not out.
 - **Living room.** On the north or east wall, away from the television.
-- **Pūjā room.** At eye level when you sit, so that you face east or north as you look at her.
-- **Office or shop.** Custom puts a Lakṣmī picture on the north or east side, facing the person who works there.
+- **Pūjā room.** At eye level when you sit.
+- **Office.** Custom puts a Lakṣmī picture on the north or east side of the desk, facing the person who works there.
 - **Where custom says no.** Not on a wall shared with a toilet. Not under a staircase. A bedroom is the last choice.
 
 ### The form
 
-- **Seated, not standing.** Custom prefers a seated Lakṣmī for a home: a settled presence, not one that comes and goes. Ours is seated on her lotus.
-- **Trunks raised.** Custom prefers the elephants' trunks lifted. Ours are.
+- **Seated or standing.** Many vastu guides prefer a seated Lakṣmī for a home: a settled presence. Others treat both as fine. Ours is seated on her lotus.
+- **Trunks raised.** Vastu custom for elephant images favours raised trunks. Ours are raised.
 
 And three plain points from us, as people who hang pictures:
 
@@ -90,10 +90,10 @@ And three plain points from us, as people who hang pictures:
 
 This part is **jyotiṣa and household custom**, not scripture.
 
-- **Friday.** Śukravāra is her day in most homes. A new Lakṣmī picture is often hung on a Friday.
+- **Friday.** Śukravāra is kept as her day in many homes.
 - **Śukra.** Astrology reads the planet Venus as the sign of comfort, beauty and wealth, and ties it to Lakṣmī.
 - **Her festival days.** Dhanteras, Lakṣmī Pūjā on Diwali night, and Varalakṣmī Vratam.
-- **A gift.** A Lakṣmī picture is a common gift for a housewarming (*gṛha praveśa*), for Diwali, and for the opening of a shop.
+- **A gift.** A Lakṣmī picture is a common housewarming (*gṛha praveśa*) gift.
 
 We do not read charts. If your astrologer has asked you to honour Śukra, that is between you and them. We only make the picture.
 
@@ -101,7 +101,7 @@ We do not read charts. If your astrologer has asked you to honour Śukra, that i
 
 We will not tell you this picture brings money. No honest person can.
 
-Here is what we can say. The hymn itself asks for more than gold. Its tenth verse asks for *vācaḥ satyam*, truth in speech, before it asks for cattle and grain. A picture on the wall is a thing you pass ten times a day. It can be the place where you stop for one breath and remember what you asked for.
+Here is what we can say. The hymn itself asks for more than gold. Its tenth verse asks for *vācaḥ satyam*, truth in speech, before it asks for cattle and food. A picture on the wall is a thing you pass ten times a day. It can be the place where you stop for one breath and remember what you asked for.
 
 That is the use the doorway carvers gave her: she sits where you must walk past.
 
@@ -111,22 +111,22 @@ That is the use the doorway carvers gave her: she sits where you must walk past.
 *Gaja* is elephant. Gajalakṣmī is Lakṣmī shown with elephants, most often two, one on each side.
 
 **Which direction should a Gajalakshmi painting face?**
-Household vastu custom places her in the north-east of the home, looking east or north. This is custom, not a line of scripture.
+Household vastu custom places her in the north-east of the home. Most guides have her face east, and none we read say south. This is custom, not a line of scripture.
 
 **Why are the elephants' trunks raised?**
 In the best-known form the elephants pour water over her with lifted trunks. The Śrī Sūkta also says she is woken by the trumpeting of elephants. A lifted trunk is both.
 
 **Is a Gajalakshmi photo good for the home?**
-Custom says yes. Gajalakṣmī is one of the best-known forms of Lakṣmī, and vastu guides list her among the forms suited to a home when she is seated.
+Custom says yes. Gajalakṣmī is one of the best-known forms of Lakṣmī, and one vastu guide lists her among the forms suited to a home when she is seated.
 
 **Can I keep Gajalakshmi at the main door?**
 Temple doorways carry her on the lintel. For a home, vastu guides differ: some place the image deeper inside. If she is at the entrance, let her look into the house.
 
 **Sitting or standing Lakshmi: which is better for home?**
-Household custom prefers a seated Lakṣmī. This one is seated on a lotus.
+Many vastu guides prefer a seated Lakṣmī for a home. Others treat both as fine. This one is seated on a lotus.
 
-**Is a Lakshmi painting good for an office or shop?**
-Custom places her on the north or east side, facing the person at the desk or counter.
+**Is a Lakshmi painting good for an office?**
+Custom places her on the north or east side of the desk, facing the person who sits there.
 
 **Which day should I hang a Lakshmi painting?**
-Custom favours Friday, or one of her festival days such as Diwali or Dhanteras. This is custom and astrology, not a rule from the hymn.
+Friday is kept as Lakṣmī's day in many homes, and Diwali and Dhanteras are her festival days. If you want to pick a day, these are the usual ones. This is custom, not a rule from the hymn.
