@@ -286,6 +286,18 @@ footer .big{font-weight:700;letter-spacing:.3em;font-size:22px}
 .pdp .dots{display:none}
 @media (max-width:760px){.pdp .in{grid-template-columns:1fr}.pdp .gal{border-radius:20px 20px 0 0}.pdp .info{padding:20px 18px 28px}.pdp #addBtn{position:sticky;bottom:12px;z-index:2;box-shadow:0 10px 24px rgba(0,0,0,.18)}}
 .pdp .vals.shake{animation:shake .4s var(--ease-out)}
+/* The product opens as a full page (owner, 2026-12-21), not a popup. */
+.sheet.pdp{inset:0;left:0;top:0;width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;transform:translateY(28px);opacity:0;transition:transform 1s var(--ease-out),opacity .7s ease;overflow:auto;overscroll-behavior:contain}
+.sheet.pdp.on{transform:none;opacity:1}
+.pdp .pbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;padding:12px max(18px,calc((100vw - 1240px)/2));background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.pdp .pbar .back{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:999px;background:var(--chip);font-size:13.5px;font-weight:600}
+.pdp .pbar .sp{flex:1}
+.pdp .pbar .x{position:static}
+.pdp .in{max-width:1240px;margin:0 auto;grid-template-columns:1.2fr 1fr;gap:44px;padding:28px 18px 72px;align-items:start}
+.pdp .gal{border-radius:16px;position:sticky;top:84px}
+.pdp .info{padding:6px 0}
+.pdp h3{font-size:clamp(26px,3vw,36px)}
+@media (max-width:760px){.sheet.pdp{left:0;right:0;top:0;bottom:0;max-height:none;border-radius:0;transform:translateY(28px);opacity:0}.sheet.pdp.on{transform:none;opacity:1}.pdp .in{grid-template-columns:1fr;gap:0;padding:0 0 40px}.pdp .gal{border-radius:0;position:static}.pdp .info{padding:20px 18px 28px}}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 .pdp .fit{font-size:12.5px;color:var(--mute);margin-top:8px}
 .pdp details summary{cursor:pointer;font-weight:600;font-size:13.5px}
@@ -814,7 +826,7 @@ function openPDP(handle){
   if(p.group){ const m=p.group.members.find(x=>x.handle===handle); if(m) sel[p.group.mat]=m.mat; fitSel(p,sel,p.group.mat); }
   pdpState={p,sel};
   track("view_item",p); seoFor(p);
-  loadDesc(p); drawPDP(); show("#pdp");
+  loadDesc(p); drawPDP(); $("#pdp").scrollTop=0; show("#pdp");
 }
 /* Product text, fetched once per Shopify product. A joined artwork shows the chosen material's text. */
 const DESC={};
@@ -850,7 +862,7 @@ function drawPDP(){
   const price=v?+v.price.amount:fitV.length?Math.min(...fitV):p.price, cmp=v&&v.compareAtPrice?+v.compareAtPrice.amount:0;
   const base=mem?mem.imgs:p.imgs, html=descOf(p);
   const imgs=(v&&v.image&&!base.includes(v.image.url)?[v.image.url]:[]).concat(base);
-  $("#pdp").innerHTML=`<button class="x press" data-close aria-label="Close">✕</button><button class="x press" style="right:58px" data-share aria-label="Share this piece"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><div class="in">
+  $("#pdp").innerHTML=`<div class="pbar"><button class="back press" data-close aria-label="Back to the shop"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>Back to shop</button><span class="sp"></span><button class="x press" data-share aria-label="Share this piece"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button class="x press" data-close aria-label="Close">✕</button></div><div class="in">
     <div class="gal">${imgs.map(u=>`<img src="${esc(img(u,1100))}" alt="${esc(p.fullName)}">`).join("")}</div>
     <div class="info">
       ${d?`<a class="eyebrow" href="#/d/${d.id}">${d.label} · <span class="deva">${d.dv}</span></a>`:""}
@@ -1000,7 +1012,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.quick){ e.preventDefault(); e.stopPropagation(); const qp=st.products.find(p=>p.handle===t.dataset.quick);
     if(qp&&!needsChoice(qp)&&qp.variants[0]&&qp.variants[0].availableForSale){ const inCart=$("#cart").classList.contains("on"); quickAdd(qp,qp.variants[0]); if(t.classList.contains("quick")){t.classList.add("done");t.textContent="✓ Added";} if(inCart) drawCart(); return; }
     hideAll(); location.hash="#/p/"+t.dataset.quick; return; }
-  if(t.dataset.close!==undefined && !t.dataset.scroll){ hideAll(); closePDP(); return; }
+  if(t.dataset.close!==undefined && !t.dataset.scroll){ closePDP(); hideAll(); return; }
   if(t.dataset.scroll){ e.preventDefault(); hideAll(); closePDP(); const go=()=>{const el=document.getElementById(t.dataset.scroll); if(el&&el.tagName==='DETAILS') el.open=true; if(el) el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});};
     if(!document.getElementById(t.dataset.scroll)){ location.hash="#/"; setTimeout(go,60);} else go(); return; }
   if(t.dataset.ftype){ st.type=t.dataset.ftype; refreshResults(); return; }
