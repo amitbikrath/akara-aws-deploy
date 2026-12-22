@@ -62,7 +62,8 @@ for (const f of ['index.html', 'akara.html']) {
 const OWN_SITEMAP = { darshan: 'sitemap-darshan.xml, written by lambdas/darshan_snapshot/pages.js' };
 const timesSrc = fs.readFileSync(path.join(root, 'lambdas/times_daily/index.js'), 'utf8');
 const inSitemap = new Set([...timesSrc.matchAll(/loc: `\$\{SITE\}\/([a-z0-9-]*)`/g)].map(m => m[1]));
-const pages = fs.readdirSync(pub).filter(f => f.endsWith('.html') && f !== 'index.html');
+// google<hex>.html is Google Search Console's ownership proof, not a page. Never delete it.
+const pages = fs.readdirSync(pub).filter(f => f.endsWith('.html') && f !== 'index.html' && !/^google[0-9a-f]{16}\.html$/.test(f));
 for (const f of pages) {
   const name = f.slice(0, -5);
   if (/noindex/i.test(fs.readFileSync(path.join(pub, f), 'utf8')) || OWN_SITEMAP[name]) continue;
