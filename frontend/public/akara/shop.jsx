@@ -10,6 +10,8 @@ function SpecimenCard({ item, index }){
   const [videoPlaying, setVideoPlaying] = shS(false);
   const [videoError, setVideoError] = shS(false);
   const inView = useInView(ref, { threshold:0.3 });
+  // The video (~1 MB each) downloads only when the card is about one screen away.
+  const near = useInView(ref, { rootMargin:"800px 0px" });
 
   shE(()=>{
     const v = videoRef.current; if(!v) return;
@@ -160,7 +162,7 @@ function SpecimenCard({ item, index }){
           opacity: (videoPlaying && !videoError) ? 0 : 1,
           zIndex:1,
         }}/>
-        <video ref={videoRef} poster={item.img} muted loop playsInline webkit-playsinline="true" autoPlay preload="auto"
+        <video ref={videoRef} poster={item.img} muted loop playsInline webkit-playsinline="true" preload={near ? "auto" : "none"}
           onClick={(e)=>{
             e.preventDefault(); e.stopPropagation();
             const v = videoRef.current; if(!v) return;
