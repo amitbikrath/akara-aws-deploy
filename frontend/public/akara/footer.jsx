@@ -16,14 +16,26 @@ function Footer(){
     bgRef.current.style.transform = `translate3d(0, ${-p*60}px, 0) scale(1.08)`;
   });
 
+  // Every word here opens a real page or section. Do not add a word before its page exists.
+  // "#id" scrolls the home page; the rest are page addresses.
+  const POLICY = "https://shop.akara.studio/";
   const cols = [
-    { h:"Explore", links:["Wallpapers","Shop","Music","Our Story","Journal"] },
-    { h:"Studio",  links:["About","Process","Commissions","Contact","Press kit"] },
-    { h:"Support", links:["FAQ","Licence","Shipping","Returns","Accessibility"] },
+    { h:"Explore", links:[["Wallpapers","#wallpapers"],["Shop","/shop"],["Music","#music"],["Our Story","#story"],["Journal","/journal"]] },
+    { h:"Support", links:[["FAQ",POLICY+"pages/faq"],["Shipping",POLICY+"policies/shipping-policy"],["Returns",POLICY+"policies/refund-policy"],["Contact","https://wa.me/919993518528"]] },
   ];
-
-  // Footer words that lead to a real page. The rest still point at "#".
-  const hrefs = { Journal:"/journal" };
+  const socials = [
+    ["IG","Instagram","https://www.instagram.com/akaraxstudio"],
+    ["YT","YouTube","https://www.youtube.com/channel/UCvHf_-TtUzKDe29mTskh7iQ"],
+    ["X","X","https://x.com/Akara__1"],
+  ];
+  const outside = (href)=> /^https:/.test(href) ? { target:"_blank", rel:"noopener" } : {};
+  const go = (e, href)=>{
+    const el = href[0] === "#" && document.getElementById(href.slice(1));
+    if(!el) return;
+    e.preventDefault();
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block:"start" });
+  };
 
   return (
     <footer ref={ref} style={{
@@ -93,7 +105,7 @@ function Footer(){
         </div>
 
         {/* columns */}
-        <div className="footer-cols" style={{ display:"grid", gridTemplateColumns:"1.5fr 1fr 1fr 1fr", gap:48, paddingBottom:56, borderBottom:"1px solid rgba(255,255,255,.08)" }}>
+        <div className="footer-cols" style={{ display:"grid", gridTemplateColumns:"1.5fr 1fr 1fr", gap:48, paddingBottom:56, borderBottom:"1px solid rgba(255,255,255,.08)" }}>
           <div>
             <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:18 }}>
               <img src="/akara/assets/akara-icon-round-144.png" alt="" style={{ width:36, height:36 }}/>
@@ -103,8 +115,8 @@ function Footer(){
               A small studio awakening the inner Sanatani through art, sound, and objects for daily life.
             </p>
             <div style={{ marginTop:20, display:"flex", gap:10 }}>
-              {["IG","YT","X","SP"].map(s=>(
-                <a key={s} href="#" className="mono" style={{
+              {socials.map(([s,name,href])=>(
+                <a key={s} href={href} {...outside(href)} aria-label={"Akara on "+name} className="mono" style={{
                   width:38, height:38, display:"grid", placeItems:"center",
                   border:"1px solid rgba(255,255,255,.14)", borderRadius:"50%",
                   fontSize:10, letterSpacing:".12em", color:"#fff", transition:"all .25s",
@@ -120,8 +132,8 @@ function Footer(){
             <div key={col.h}>
               <div className="label" style={{ marginBottom:22 }}>{col.h}</div>
               <ul style={{ listStyle:"none", padding:0, margin:0, display:"flex", flexDirection:"column", gap:12 }}>
-                {col.links.map(l=>(
-                  <li key={l}><a href={hrefs[l] || "#"} className="link-u" style={{ fontSize:14, color:"#d8d2c4" }}>{l}</a></li>
+                {col.links.map(([l,href])=>(
+                  <li key={l}><a href={href} {...outside(href)} onClick={(e)=>go(e,href)} className="link-u" style={{ fontSize:14, color:"#d8d2c4" }}>{l}</a></li>
                 ))}
               </ul>
             </div>
