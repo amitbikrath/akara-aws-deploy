@@ -244,7 +244,7 @@ def essay_page(meta, prefix):
 <div class="label">The print</div>
 <div class="name">{esc(meta.get('product_name', 'See the print'))}</div>
 <p class="line">{esc(meta.get('product_line', ''))}</p>
-<a class="btn" href="{shop}" data-ak="journal_buy">See it in the shop →</a>
+<a class="btn" href="{shop}" data-track="journal_buy">See it in the shop →</a>
 </div>"""
     return head(meta['title'], meta['description'], url, meta['og'], meta['image_alt'], 'article', live, extra) + f"""<body>
 <div class="wrap">

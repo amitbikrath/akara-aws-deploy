@@ -177,7 +177,8 @@ else {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   try {
     let wsUrl;
-    for (let i = 0; i < 60 && !wsUrl; i++) { try { const j = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); wsUrl = j.find(t => t.type === 'page')?.webSocketDebuggerUrl; } catch {} if (!wsUrl) await sleep(250); }
+    for (let i = 0; i < 240 && !wsUrl; i++) { try { const j = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); wsUrl = j.find(t => t.type === 'page')?.webSocketDebuggerUrl; } catch {} if (!wsUrl) await sleep(250); }
+    if (!wsUrl) throw new Error('headless Chrome did not open in 60 s (is the machine busy?)');
     const ws = new WebSocket(wsUrl); await new Promise(r => (ws.onopen = r));
     let id = 0; const pend = new Map(); const handlers = [];
     ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } else if (m.method) handlers.forEach(h => h(m)); };

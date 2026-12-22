@@ -22,6 +22,9 @@ function Footer(){
     { h:"Support", links:["FAQ","Licence","Shipping","Returns","Accessibility"] },
   ];
 
+  // Footer words that lead to a real page. The rest still point at "#".
+  const hrefs = { Journal:"/journal" };
+
   return (
     <footer ref={ref} style={{
       position:"relative", padding:"200px 40px 40px",
@@ -118,7 +121,7 @@ function Footer(){
               <div className="label" style={{ marginBottom:22 }}>{col.h}</div>
               <ul style={{ listStyle:"none", padding:0, margin:0, display:"flex", flexDirection:"column", gap:12 }}>
                 {col.links.map(l=>(
-                  <li key={l}><a href="#" className="link-u" style={{ fontSize:14, color:"#d8d2c4" }}>{l}</a></li>
+                  <li key={l}><a href={hrefs[l] || "#"} className="link-u" style={{ fontSize:14, color:"#d8d2c4" }}>{l}</a></li>
                 ))}
               </ul>
             </div>

@@ -284,6 +284,7 @@ footer .big{font-weight:700;letter-spacing:.3em;font-size:22px}
 .pdp .vals button:disabled{opacity:.35;text-decoration:line-through}
 .pdp .facts{font-size:13px;color:var(--mute);display:grid;gap:6px;border-top:1px solid var(--line);padding-top:14px}
 .pdp .dots{display:none}
+.pdp .essay{display:block;border-top:1px solid var(--line);padding-top:14px;font-size:15px;font-weight:500;line-height:1.4;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);transition:text-decoration-color .9s ease}.pdp .essay:hover{text-decoration-color:currentColor}.pdp .essay small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-bottom:3px}
 @media (max-width:760px){.pdp .in{grid-template-columns:1fr}.pdp .gal{border-radius:20px 20px 0 0}.pdp .info{padding:20px 18px 28px}.pdp #addBtn{position:sticky;bottom:12px;z-index:2;box-shadow:0 10px 24px rgba(0,0,0,.18)}}
 .pdp .vals.shake{animation:shake .4s var(--ease-out)}
 /* The product opens as a full page (owner, 2026-12-21), not a popup. */
@@ -455,7 +456,7 @@ footer .big{font-weight:700;letter-spacing:.3em;font-size:22px}
     <div><a href="#/" class="brand" style="color:inherit"><img src="/akara/shop-v3/brand/main-144.webp" width="56" height="56" alt="" style="height:56px;width:56px"><span class="bt"><span class="bn" style="font-size:30px">Akara</span><span class="bs" style="color:inherit;opacity:.55">Sanatani · Studio · Pune</span></span></a><p style="opacity:.7;margin-top:12px;max-width:34ch;font-size:14px">Devotional art from Pune — to wear, to hang, to keep on the desk. Every piece is printed when you order it.</p></div>
     <div><h4>Shop</h4><a href="#/c/clothing">Clothing</a><a href="#/c/wall">Wall Art</a><a href="#/c/desk">Desk Mats</a><a href="#/c/home">Home</a></div>
     <div><h4>Help</h4><a href="https://wa.me/919993518528" target="_blank" rel="noopener">WhatsApp us</a><a href="https://srfvqf-tj.myshopify.com/policies/shipping-policy" target="_blank" rel="noopener">Shipping</a><a href="https://srfvqf-tj.myshopify.com/policies/refund-policy" target="_blank" rel="noopener">Replacements</a><a href="https://srfvqf-tj.myshopify.com/policies/privacy-policy" target="_blank" rel="noopener">Privacy</a><a href="https://srfvqf-tj.myshopify.com/policies/terms-of-service" target="_blank" rel="noopener">Terms</a></div>
-    <div><h4>AKARA</h4><a href="https://www.akara.studio/">Studio</a><a href="https://www.akara.studio/darshan">Darśana</a><a href="https://www.instagram.com/akaraxstudio" target="_blank" rel="noopener">Instagram</a></div>
+    <div><h4>AKARA</h4><a href="https://www.akara.studio/">Studio</a><a href="https://www.akara.studio/darshan">Darśana</a><a href="https://www.akara.studio/journal">Journal</a><a href="https://www.instagram.com/akaraxstudio" target="_blank" rel="noopener">Instagram</a></div>
   </div>
 </footer>
 
@@ -523,6 +524,9 @@ const st={
   cart:(()=>{try{const c=JSON.parse(ls.get("ak3.cart")||"[]");return Array.isArray(c)?c.filter(l=>l&&typeof l.v==="string"&&l.q>0&&(l.reg==="IN"||l.reg==="US")):[]}catch(e){return[]}})()
 };
 const $=s=>document.querySelector(s);
+/* Journal essays about a print: [start of the product handle, essay slug, essay title]. Add a line per new essay. */
+const ESSAYS=[["gajalakshmi-","gajalakshmi-painting-meaning-and-where-to-hang","What the elephants mean, and where to hang her"]];
+const essayHTML=p=>{const e=ESSAYS.find(x=>p.handle.startsWith(x[0]));return e?`<a class="essay" data-track="journal_from_product" href="https://www.akara.studio/journal/${e[1]}"><small>From the Akara Journal</small>${esc(e[2])} →</a>`:""};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const img=(u,w)=>u?u+(u.includes("?")?"&":"?")+"width="+w:"";
 /* Shopify keeps INR in both markets. The US view shows whole dollars, like the live shop; checkout charges INR. */
@@ -917,6 +921,7 @@ function drawPDP(){
         <div>✓ Questions? <a href="https://wa.me/919993518528?text=${encodeURIComponent("Question about "+p.fullName)}" target="_blank" rel="noopener" style="text-decoration:underline">WhatsApp us</a></div>
       </div>
       ${html?`<details><summary>Details</summary><div class="d">${cleanHTML(html)}</div></details>`:""}
+      ${essayHTML(p)}
       <section class="revs" id="revs" aria-label="Reviews">${revListHTML(p)}</section>
     </div></div>${relatedHTML(p)}`;
   loadReviews(p);
