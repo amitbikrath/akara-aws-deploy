@@ -1,4 +1,4 @@
-// Copies the shop v3 design (juice-store-designs/shop-v3, outside this repo) into
+// Copies the shop v3 design (juice-store-designs/shop-v3) into
 // frontend/public/akara/shop-v3/ for go-live, with asset paths made absolute so the
 // page works at /shop, /shop/{handle} and /products/{handle}.
 //   node scripts/build-shop-v3.mjs          write the copy
@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const src = path.resolve(root, '../juice-store-designs');
+const src = path.resolve(root, 'juice-store-designs');
 const out = path.join(root, 'frontend/public/akara/shop-v3');
 const BASE = '/akara/shop-v3/';
 const check = process.argv.includes('--check');

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { OWNER_NAME } from './owner-name.mjs';
 const ts = createRequire(import.meta.url)('typescript');
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -70,5 +71,35 @@ for (const f of pages) {
   if (!inSitemap.has(name)) fail.push(`frontend/public/${f} is a public page but /${name} is not in the sitemap list in lambdas/times_daily/index.js (add a loc line, then redeploy that Lambda)`);
 }
 
+// 6. The owner's name and own mailbox stay off every public file (contact = hello@akara1.com, legal = Anvita Khare).
+const text = files.filter(f => /\.(html|jsx?|json|xml|txt|css|svg|webmanifest)$/.test(f));
+for (const f of text) {
+  const m = fs.readFileSync(f, 'utf8').match(OWNER_NAME);
+  if (m) fail.push(`${path.relative(root, f)} shows the owner's name or mailbox`);
+}
+
+// 7. Every link goes somewhere. CloudFront answers 200 for any address, so a dead link never shows as a 404.
+//    "#" is fine only when the link has an onClick (jsx) or an id that a script fills in (html).
+const mock = path.join(pub, 'akara/mock') + path.sep;
+const linkFiles = files.filter(f => /\.(html|jsx)$/.test(f) && !f.startsWith(mock));
+const isPage = p => p === '' || /^(shop|times|_next)(\/|$)/.test(p) || fs.existsSync(path.join(pub, p + '.html'))
+  || fs.existsSync(path.join(pub, p, 'index.html')) || p.startsWith('darshan/art/') // written by a Lambda, not on disk
+  || p.startsWith('oauth2/'); // a path on the sign-in host, not a page of this site
+for (const f of linkFiles) {
+  const src = fs.readFileSync(f, 'utf8');
+  const at = i => `${path.relative(root, f)}:${src.slice(0, i).split('\n').length}`;
+  for (const m of src.matchAll(/<a\s[\s\S]*?<\/a>/g)) {
+    if (!/\bhref=[^\n]{0,80}?(["'`])#\1/.test(m[0])) continue;
+    if (f.endsWith('.jsx') ? /\bonClick=/.test(m[0]) : /^<a\s[^>]*\bid=/.test(m[0])) continue;
+    fail.push(`${at(m.index)} link goes nowhere (href "#")`);
+  }
+  // href="/x", and in jsx also a list of addresses such as ["Journal", "/journal"].
+  for (const m of src.matchAll(/(?:\bhref=|: ?|, ?)(["'])\/(?!\/)([^"'#?$]*)[^"']*\1(?!\s*\+)/g)) {
+    const p = m[2].replace(/\/$/, '');
+    if (/\.[a-z0-9]+$/i.test(p) || isPage(p)) continue;
+    fail.push(`${at(m.index)} links to /${p}, but no such page exists`);
+  }
+}
+
 if (fail.length) { console.error('check FAILED\n- ' + fail.join('\n- ')); process.exit(1); }
-console.log(`check ok: ${fromLayout.length} scripts in lockstep, ${files.filter(f => f.endsWith('.jsx')).length} jsx parse, html script refs resolve, ${pages.length} pages sitemap-checked`);
+console.log(`check ok: ${fromLayout.length} scripts in lockstep, ${files.filter(f => f.endsWith('.jsx')).length} jsx parse, html script refs resolve, ${pages.length} pages sitemap-checked, ${text.length} files free of the owner's name, links in ${linkFiles.length} files lead somewhere`);

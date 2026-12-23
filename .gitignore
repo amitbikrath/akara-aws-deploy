@@ -126,3 +126,10 @@ temp/
 *.tsbuildinfo
 *.bak
 __pycache__/
+
+# Shop design folder: only the live source (shop-v3) is tracked. Old trials and hand-made backups are not;
+# its pictures are ignored by the media rule above (live copies are on S3).
+juice-store-designs/*
+!juice-store-designs/shop-v3/
+juice-store-designs/shop-v3/index.before-*
+juice-store-designs/shop-v3/screens/

@@ -10,9 +10,10 @@ import http from 'node:http';
 import vm from 'node:vm';
 import { spawn, spawnSync } from 'node:child_process';
 import os from 'node:os';
+import { OWNER_NAME } from './owner-name.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
-const designs = path.resolve(root, '../juice-store-designs');
+const designs = path.resolve(root, 'juice-store-designs');
 const protoFile = path.join(designs, 'shop-v3/index.html');
 const libFile = path.join(root, 'frontend/public/akara/lib.jsx');
 const SITE = 'https://www.akara.studio';
@@ -99,6 +100,19 @@ await step('hero product', async () => {
   for (const u of [...js.matchAll(/(https:\/\/cdn\.shopify\.com\/[^"?]+\.jpg)/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i)) {
     const r = await fetch(u + '?width=600', { method: 'HEAD' }); check(r.ok, 'hero/story photo loads', u.split('/').pop());
   }
+});
+// The owner stays invisible: no name or own mailbox on any page a buyer can open. Shopify's
+// automated Privacy page prints the store contact email, so a settings change can bring it back.
+await step('owner name on Shopify pages', async () => {
+  const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`); return r.text(); };
+  const base = `https://${STORE_HOST}`;
+  const map = (await get(`${base}/sitemap.xml`)).match(/https:[^<]*sitemap_pages[^<]*/);
+  if (!map) throw new Error('no pages sitemap');
+  const pages = [...(await get(map[0].replaceAll('&amp;', '&'))).matchAll(/<loc>([^<]+)/g)].map(m => m[1]);
+  const urls = [...new Set([base + '/', ...pages, ...['privacy-policy', 'refund-policy', 'shipping-policy', 'terms-of-service', 'contact-information', 'legal-notice'].map(p => `${base}/policies/${p}`)])];
+  const named = [];
+  for (const u of urls) if (OWNER_NAME.test(await get(u))) named.push(u.slice(base.length));
+  check(!named.length, 'no owner name or mailbox on Shopify pages', named.join(', ') || `${urls.length} pages read`);
 });
 let freshCartId = null, pickIN = null, pickUS = null;
 await step('cart + checkout', async () => {

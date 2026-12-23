@@ -12,6 +12,7 @@
 # Steps: check.sh -> back up the live object -> upload with the live object's own
 # Content-Type/Cache-Control -> one CloudFront invalidation -> wait -> curl each URL
 # and compare its sha256 to the local file. Exit 1 if any byte differs.
+# Last, each shipped page must be in the LIVE sitemap; exit 4 = files are live, sitemap is not.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -89,7 +90,7 @@ verify() {
   return $bad
 }
 
-if [ "$MODE" = verify ]; then verify .; exit $?; fi
+if [ "$MODE" = verify ]; then verify . && node scripts/live-sitemap.mjs "${keys[@]}"; exit $?; fi
 
 ./scripts/check.sh
 
@@ -137,3 +138,4 @@ inv=$(aws cloudfront create-invalidation --distribution-id "$DIST" --paths "${pa
 echo "invalidation $inv, waiting..."
 aws cloudfront wait invalidation-completed --distribution-id "$DIST" --id "$inv"
 verify .
+node scripts/live-sitemap.mjs "${keys[@]}"

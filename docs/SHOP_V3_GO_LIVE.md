@@ -10,7 +10,7 @@
 - `app.jsx` `AK_SHOP_V3 = true`: homepage Shop buttons and old `/#shop` go to /shop.
 
 ## Change the shop later
-1. Edit `juice-store-designs/shop-v3/index.html`.
+1. Edit `juice-store-designs/shop-v3/index.html` (in this repo since 2026-12-23; commit it with the built copy).
 2. `cd akara && node scripts/build-shop-v3.mjs && node scripts/shop-preflight.mjs` → must print `0 failed`.
 3. `scripts/ship.sh frontend/public/akara/shop-v3/index.html` (plus any changed art).
 
