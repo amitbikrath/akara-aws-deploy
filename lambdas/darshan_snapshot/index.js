@@ -65,7 +65,7 @@ exports.handler = async () => {
   // Work pages run every time: they also change when the gallery page itself is redeployed.
   let pg = null;
   try { pg = await pages.writePages(s3, BUCKET, slim); } catch (e) { console.warn('work pages failed:', e); }
-  if (pg && pg.written) {
+  if (pg && (pg.written || pg.sitemap)) {
     try {
       await cf.send(new CreateInvalidationCommand({ DistributionId: DISTRIBUTION, InvalidationBatch: {
         CallerReference: `darshan-art-${Date.now()}`, Paths: { Quantity: 2, Items: ['/darshan/art/*', '/sitemap-darshan.xml'] } } }));

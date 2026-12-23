@@ -17,6 +17,7 @@ const { PutObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
 const { UpdateCommand } = require('@aws-sdk/lib-dynamodb');
 
 const SITE = 'https://www.akara.studio';
+const SM = '#sitemap'; // its key in the page manifest; '#' can never be in a slug
 const JUNK = [/^mj\s/i, /^(wallpaper( post)?|untitled|image|post|upload)\b/i, /^[0-9a-f]{8}-/i, /\.(jpe?g|png|webp)$/i];
 const junk = (t) => { t = String(t || '').trim(); return t.length < 4 || JUNK.some((r) => r.test(t)); };
 
@@ -125,7 +126,7 @@ function sitemap(items, D, prefix) {
   const day = (s) => (s ? String(s).slice(0, 10) : '');
   const u = (loc, mod, img) => `<url><loc>${esc(loc)}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}${img ? `<image:image><image:loc>${esc(img[0])}</image:loc><image:title>${esc(img[1])}</image:title></image:image>` : ''}</url>`;
   const out = [u(`${SITE}/${prefix}`)];
-  [...D.deities, ...D.couples, ...D.bhavas].forEach((f) => { if (f.slug) out.push(u(`${SITE}/${prefix}/${f.slug}`)); });
+  [...D.deities, ...D.couples, ...D.bhavas, ...(D.shapes || [])].forEach((f) => { if (f.slug) out.push(u(`${SITE}/${prefix}/${f.slug}`)); });
   items.forEach((it) => out.push(u(`${SITE}/${prefix}/art/${it.slug}`, day(it.organizedAt), [preview(it), parts(it.title)[0]])));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${out.join('\n')}\n</urlset>\n`;
 }
@@ -145,15 +146,21 @@ async function writePages(s3, bucket, items, { prefix = 'darshan', sitemapKey = 
     next[it.slug] = h;
     if (man[it.slug] !== h) jobs.push([it.slug, html]);
   }
+  // The sitemap has its own hash, so it is also rewritten when only the facet list changed.
+  // Set before the loops below: they treat any key that is in `man` but not in `next` as a removed work.
+  const smBody = sitemapKey ? sitemap(live, D, prefix) : '';
+  const smHash = createHash('sha256').update(smBody).digest('hex').slice(0, 20);
+  if (sitemapKey) next[SM] = smHash;
+  const smChanged = Boolean(sitemapKey) && man[SM] !== smHash;
   for (const slug of Object.keys(man)) if (!next[slug] && man[slug] !== 'moved') { next[slug] = 'moved'; jobs.push([slug, movedHtml(prefix)]); }
   for (const slug of Object.keys(man)) if (!next[slug]) next[slug] = man[slug];
   const put = ([slug, html]) => s3.send(new PutObjectCommand({ Bucket: bucket, Key: `${prefix}/art/${slug}.html`, Body: html,
     ContentType: 'text/html; charset=utf-8', CacheControl: 'public, max-age=300, stale-while-revalidate=600' }));
   for (let i = 0; i < jobs.length; i += 16) await Promise.all(jobs.slice(i, i + 16).map(put));
   let sm = false;
-  if (jobs.length || !Object.keys(man).length) {
-    if (sitemapKey) {
-      await s3.send(new PutObjectCommand({ Bucket: bucket, Key: sitemapKey, Body: sitemap(live, D, prefix), ContentType: 'application/xml', CacheControl: 'public, max-age=600' }));
+  if (jobs.length || smChanged || !Object.keys(man).length) {
+    if (smChanged) {
+      await s3.send(new PutObjectCommand({ Bucket: bucket, Key: sitemapKey, Body: smBody, ContentType: 'application/xml', CacheControl: 'public, max-age=600' }));
       sm = true;
     }
     await s3.send(new PutObjectCommand({ Bucket: bucket, Key: manKey, Body: JSON.stringify(next), ContentType: 'application/json', CacheControl: 'no-store' }));
