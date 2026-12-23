@@ -242,7 +242,7 @@ else {
     for (const w of [360, 1440]) {
       await send('Emulation.setDeviceMetricsOverride', { width: w, height: 844, deviceScaleFactor: 2, mobile: w < 800 });
       await go('/shop', 2500);
-      check(await ev(`[...document.querySelectorAll('.rsw button[data-reg]')].filter(b=>{const r=b.getBoundingClientRect();const cs=getComputedStyle(b);return r.width>20&&r.height>18&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight&&cs.visibility!=='hidden'&&+cs.opacity>0.3}).length===2`), `country switch India/USA visible at ${w}px`);
+      check(await ev(`[...document.querySelectorAll('.rsw button[data-reg]')].filter(b=>{const r=b.getBoundingClientRect();const cs=getComputedStyle(b);return r.width>20&&r.height>18&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight&&cs.visibility!=='hidden'&&+cs.opacity>0.3}).length===3`), `country switch India/USA/Europe (preview) visible at ${w}px`);
     }
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await reset(); await go('/shop', 1000); await waitFor('document.querySelectorAll(".card").length>4');
