@@ -49,8 +49,14 @@ Never move the hidden product to `Qikink_Fulfillment`: Qikink's app would pull i
 - To stop one work: add its number to `HOLD` in `scripts/darshan_buy.py`. To stop everything: in Shopify set the
   hidden product to Draft and ship a `buy.json` with empty `works`.
 - On 2026-12-24: 724 works, 417 with Buy. The other 307: 212 need a new crop in Midjourney, 48 dropped by the
-  owner, 28 too few pixels, 11 new, 5 held back (85 on its side, 103 smeared faces, 343 fake letters,
-  487 cut text, 707 logo in the picture), 3 without a print file.
+  owner, 28 too few pixels, 11 new, 5 on hold (85, 103, 343, 487, 707: see below), 3 without a print file.
+- **Prints that are bigger than the gallery picture** (85, 103, 343, 487, 707): Midjourney painted more around the
+  picture so that nothing is cut. `scripts/darshan_reframe.py D###` cuts `master.png` to the plates and writes the
+  small watermarked previews in `public/akara/darshan/print/`. `buy.json` marks them `pv`, and the panel shows that preview.
+- To put these 5 live (after the owner looked at the new paint): record the owner's words with
+  `anatomy_sheet.py seen`, empty `HOLD`, run `darshan_buy.py`, ship the `.webp` files and `darshan.js` first,
+  then `buy.json` 5 minutes later (browsers keep the old `darshan.js` for 5 minutes, and it cannot draw a `pv` work).
+- 103 has the wrong name (Shiva-Parvati; it is Sita-Rama). Fix title, deities, couple, form and caption before it goes on sale.
 
 ## Shopify ids
 

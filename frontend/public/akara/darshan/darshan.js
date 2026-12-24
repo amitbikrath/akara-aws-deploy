@@ -571,7 +571,11 @@
   }
   // The exact print crop, drawn from the picture the visitor already sees (watermarked
   // preview, or the clean card copy for members). Never from the print file.
+  // b.pv: the print is painted wider or taller than the gallery picture, so it has its own
+  // small watermarked preview (scripts/darshan_reframe.py).
   function buyArt(it, b, kind){
+    if (b.pv) { var f = BUY.kinds[kind].f, q = f === 'S' ? 2 / 3 : 3 / 4;
+      return { ratio: b.w ? 1 / q : q, html: '<div class="bp-all" style="inset:0"><img src="/akara/darshan/print/' + b.c + '-' + f + '.webp" alt=""></div>' }; }
     var c = b[BUY.kinds[kind].f], w = c[2] - c[0], h = c[3] - c[1], n = b.n || 1, imgs = '';
     for (var i = 0; i < n; i++) imgs += cardImg(it.clean[i], it.slides[i], it.slides[i], '');
     return { ratio: b.r * w / h, html: '<div class="bp-all" style="width:' + 100 / w + '%;height:' + 100 / h + '%;left:' + -c[0] / w * 100 + '%;top:' + -c[1] / h * 100 + '%">' + imgs + '</div>' };
@@ -583,9 +587,10 @@
       '<div class="k">Buy a print</div><h3>' + esc(it.title) + '</h3><p class="sub">' + (it.line ? esc(it.line) + '. ' : '') + '<span class="bp-no">Picture no. ' + b.c + '</span></p>' +
       '<div class="bp-kinds" role="radiogroup" aria-label="Print and size">' + b.k.map(function(k){
         return '<label class="bp-k"><input type="radio" name="bpk" value="' + k + '"' + (k === pick ? ' checked' : '') + '><span><b>' + KIND[k].name + '</b><small>' + sizeText(b, k) + ' · ' + KIND[k].note + '</small></span><em>' + rupees(BUY.kinds[k].p) + '</em></label>'; }).join('') + '</div>' +
+      (b.pv ? '<p class="bp-note">For print, this picture has a little more painted around it than the gallery copy.</p>' : '') +
       (isCarousel(it) ? '<p class="bp-note">This post has ' + it.slides.length + ' pictures. We print the first one, as shown here.</p>' : '') +
       '<button class="jb p bp-go" type="button"></button><p class="err" role="alert" hidden></p>' +
-      '<p class="bp-note">Free delivery in India, in 5–8 business days. We deliver these prints in India only. Prepaid: UPI, cards, netbanking. If it arrives damaged, send us a photo within 7 days and we replace it.' + (MEMBER ? '' : ' The light watermark on this preview is not printed.') + '</p></div></div>');
+      '<p class="bp-note">Free delivery in India, in 5–8 business days. We deliver these prints in India only. Prepaid: UPI, cards, netbanking. If it arrives damaged, send us a photo within 7 days and we replace it.' + (MEMBER && !b.pv ? '' : ' The light watermark on this preview is not printed.') + '</p></div></div>');
     sh.el.classList.add('buy');
     var box = sh.el.querySelector('.bp-print'), go = sh.el.querySelector('.bp-go'), err = sh.el.querySelector('.err');
     function label(){ go.textContent = busy ? 'Opening secure checkout…' : 'Buy now · ' + rupees(BUY.kinds[pick].p); go.disabled = busy; }

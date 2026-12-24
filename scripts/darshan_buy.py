@@ -40,14 +40,9 @@ KINDS = [
 ]
 MIN_DPI = 100
 
-# Approved pictures held back after a look at the print file (2026-12-24). Delete a line to sell it.
-HOLD = {
-    85:  "the picture lies on its side",
-    103: "the faces are smeared",
-    343: "fake letters on the wall behind Hanuman",
-    487: "the crop cuts the text at the top and bottom",
-    707: "AKARA logo printed in the picture; same art as 699",
-}
+# Approved pictures held back after a look at the print file: {tile: "reason"}.
+# 2026-12-24: the new, bigger prints are ready (darshan_reframe.py). They wait for the owner's look at the new paint.
+HOLD = {n: "new paint, owner has not looked yet" for n in (85, 103, 343, 487, 707)}
 
 # Works listed in the shop before the D-codes existed: tile -> SKU prefix of the listing.
 OLD = {240: "GJLK", 267: "JMBV", 291: "BHSN", 292: "BHSH", 506: "VSHW", 598: "ANTA", 599: "BHFL"}
@@ -149,12 +144,19 @@ def main():
             if not os.path.exists("%s/print/%s/%s" % (DAR, code, pl["file"])):
                 continue
             e["k"].append(key)
+            if m.get("reframed"):              # bigger than the gallery picture: the panel shows its own preview
+                pv = "%s/frontend/public/akara/darshan/print/%s-%s.webp" % (ROOT, code, plate)
+                if not os.path.exists(pv):
+                    raise SystemExit("No panel preview " + pv + ": run scripts/darshan_reframe.py " + code)
+                e["pv"] = 1
+                continue
             x0, y0, x1, y1 = pl["crop"]
             e[plate] = [round(x0 / W, 4), round(y0 / H, 4), round(x1 / W, 4), round(y1 / H, 4)]
         if not e["k"]:
             why["too few pixels for any size"] += 1
             continue
-        e["r"] = round(W / H, 4)
+        if "pv" not in e:
+            e["r"] = round(W / H, 4)
         if m["landscape"]:
             e["w"] = 1
         if len(m["source"]) > 1:
