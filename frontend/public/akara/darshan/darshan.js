@@ -373,7 +373,7 @@
   }
   function cardHTML(it, i, list){
       var b = D.bhavas.filter(function(x){ return x.slug === it.bhava; })[0];
-      return '<a class="card" href="' + esc(workPath(it)) + '" data-i="' + i + '" data-l="' + list + '"><div class="ph' + (it.slides.length > 1 && it.layout === 'strip' ? ' strips' : '') + '">' + cardArt(it) + (it.orient !== 'portrait' ? '<span class="tag">' + (it.orient === 'landscape' ? 'Desktop' : 'Square') + '</span>' : '') + '</div><div class="ti">' + esc(it.title) + '</div><div class="me">' + esc([it.deities.join(' · '), b && b.en].filter(Boolean).join(' · ')) + '</div></a>';
+      return '<a class="card" href="' + esc(workPath(it)) + '" data-i="' + i + '" data-l="' + list + '"><div class="ph' + (it.slides.length > 1 && it.layout === 'strip' ? ' strips' : '') + '">' + cardArt(it) + (it.orient !== 'portrait' ? '<span class="tag">' + (it.orient === 'landscape' ? 'Desktop' : 'Square') + '</span>' : '') + buyChip(it) + '</div><div class="ti">' + esc(it.title) + '</div><div class="me">' + esc([it.deities.join(' · '), b && b.en].filter(Boolean).join(' · ')) + '</div></a>';
   }
   // Strip: the pieces side by side (they read as the panorama). Carousel: the
   // cover with a "1 / N" mark. Same rule as the main site (lib.jsx AkSlideTile).
@@ -442,6 +442,7 @@
   document.addEventListener('click', function(e){
     var c = e.target.closest && e.target.closest('.card[data-l]'); if (!c || e.metaKey || e.ctrlKey) return; e.preventDefault();
     var k = c.dataset.l, L = k === 'r' ? RELATED : k === 'm' ? MORE : VIEW, it = L[+c.dataset.i];
+    if (e.target.closest('.buyc')) { startBuy(it, 'card'); return; }
     if (k === 'm') openWork(it, MORE, 'more'); else openViewer(it, L);
   });
 
@@ -521,6 +522,7 @@
       '<dl>' + (links ? '<dt>Devatā</dt><dd>' + links + '</dd>' : '') + (c ? '<dt>Yugala</dt><dd><a href="' + BASE + '/' + c.slug + '">' + esc(c.title) + '</a></dd>' : '') + (b ? '<dt>Bhāva</dt><dd><a href="' + BASE + '/' + b.slug + '">' + esc(b.en) + '</a> · ' + esc(b.sa) + '</dd>' : '') +
       (it.colors.length ? '<dt>Varṇa</dt><dd class="sw">' + it.colors.slice(0, 5).map(function(x){ return '<i style="background:' + x.hex + '"></i>'; }).join('') + '</dd>' : '') +
       '<dt>Shape</dt><dd>' + { portrait: 'Phone', landscape: 'Desktop', square: 'Square' }[it.orient] + '</dd></dl>' +
+      '<div class="buyslot">' + buyBtn(it) + '</div>' +
       '<button class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>' + (!u ? 'Sign in to download' : SAVE_PHOTOS ? (isCarousel(it) ? 'Save all ' + it.slides.length + ' photos' : 'Save to Photos') : it.slides.length < 2 ? 'Download full size' : it.layout === 'strip' ? 'Download the full image' : 'Download all ' + it.slides.length + ' images') + '</span></button>' +
       (u && SAVE_PHOTOS && isCarousel(it) ? '<button class="dlz">Download as a zip</button>' : '') +
       '<p class="note">' + (u ? 'Free, for personal use. Each download carries an invisible mark tied to your account.' : 'Free with an Akara account — full size, no watermark.') + '</p>' +
@@ -529,9 +531,125 @@
   }
   function bindSide(root, it){
     var share = location.origin + workPath(it);
+    root.querySelector('.buyslot').onclick = function(e){ if (e.target.closest('.buyb')) startBuy(it, WK ? 'page' : 'popup'); };
     root.querySelector('.dl').onclick = function(){ if (auth.current()) download(it, this); else auth.signIn(); };
     var z = root.querySelector('.dlz'); if (z) z.onclick = function(){ download(it, root.querySelector('.dl'), true); };
     root.querySelector('.cpl').onclick = function(){ (navigator.clipboard ? navigator.clipboard.writeText(share) : Promise.reject()).then(function(){ toast('Link copied'); }, function(){ prompt('Copy this link', share); }); track('share', { method: 'copy_link', content_type: 'darshan' }); };
+  }
+  // ── Buy a print (2026-12-24) ──
+  // buy.json (scripts/darshan_buy.py) says which works can be bought. A work with its own
+  // shop page opens that page. Every other print-ready work is sold through ONE hidden
+  // Shopify product; the artwork's name and number travel on the order line. We print and
+  // send each order by hand: docs/DARSHAN_BUY.md. No entry in buy.json = no button.
+  var BUY = null, SHOP_API = 'https://srfvqf-tj.myshopify.com/api/2025-07/graphql.json', SHOP_KEY = 'c19a6e5993655118c7b44df70ec9a3ad';   // public token, same as lib.jsx
+  var KIND = {   // long side in inches drives the to-scale preview
+    paper:  { name: 'Paper poster',  a: '12', b: '18', long: 18, note: 'Thick art paper, rolled in a tube' },
+    framed: { name: 'Framed poster', a: '12', b: '18', long: 18, note: 'Slim black frame, ready to hang' },
+    metalS: { name: 'Metal poster',  a: '8',  b: '11.7', long: 11.7, note: 'Aluminium, magnet mount' },
+    metalL: { name: 'Metal poster',  a: '11.7', b: '15.7', long: 15.7, note: 'Aluminium, magnet mount' } };
+  function rupees(n){ return '₹' + Number(n).toLocaleString('en-IN'); }
+  function buyOf(it){ if (!BUY || !it) return null; var k = String(it.id).toLowerCase(); return BUY.listed[k] || BUY.works[k] || null; }
+  function usShop(){ try { return localStorage.getItem('akara_region') === 'US'; } catch (e) { return false; } }
+  function buyFrom(b){ return b.k ? Math.min.apply(null, b.k.map(function(k){ return BUY.kinds[k].p; })) : 0; }
+  function buyChip(it){ return buyOf(it) ? '<span class="buyc" title="Buy a print">Buy</span>' : ''; }
+  function buyBtn(it){ var b = buyOf(it); return b ? '<button class="buyb" type="button"><span>Buy a print</span>' + (b.k ? '<small>from ' + rupees(buyFrom(b)) + '</small>' : '') + '</button>' : ''; }
+  // buy.json arrives beside the catalog and never holds the gallery back: add the signs when it lands.
+  function paintBuy(){
+    document.querySelectorAll('.card[data-l]').forEach(function(c){
+      var k = c.dataset.l, L = k === 'r' ? RELATED : k === 'm' ? MORE : VIEW, ph = c.querySelector('.ph');
+      if (ph && !ph.querySelector('.buyc')) ph.insertAdjacentHTML('beforeend', buyChip(L[+c.dataset.i]));
+    });
+    if (cur) { var a = vw.querySelector('.buyslot'); if (a) a.innerHTML = buyBtn(cur); }
+    if (WK) { var w = document.querySelector('#work .buyslot'); if (w) w.innerHTML = buyBtn(WK.it); if (Q.get('buy') === '1' && buyOf(WK.it) && buyOf(WK.it).k) startBuy(WK.it, 'link'); }
+  }
+  function startBuy(it, from){
+    var b = buyOf(it); if (!b) return;
+    track('darshan_buy_open', { item_id: it.id, from: from, to: b.k ? 'panel' : 'shop' });
+    if (b.us && usShop()) { location.href = '/shop/' + b.us + '?region=us'; return; }
+    if (!b.k) { location.href = '/shop/' + b.in; return; }
+    openBuy(it, b);
+  }
+  // The exact print crop, drawn from the picture the visitor already sees (watermarked
+  // preview, or the clean card copy for members). Never from the print file.
+  function buyArt(it, b, kind){
+    var c = b[BUY.kinds[kind].f], w = c[2] - c[0], h = c[3] - c[1], n = b.n || 1, imgs = '';
+    for (var i = 0; i < n; i++) imgs += cardImg(it.clean[i], it.slides[i], it.slides[i], '');
+    return { ratio: b.r * w / h, html: '<div class="bp-all" style="width:' + 100 / w + '%;height:' + 100 / h + '%;left:' + -c[0] / w * 100 + '%;top:' + -c[1] / h * 100 + '%">' + imgs + '</div>' };
+  }
+  function sizeText(b, k){ var x = KIND[k]; return b.w ? x.b + ' × ' + x.a + ' in' : x.a + ' × ' + x.b + ' in'; }
+  function openBuy(it, b){
+    var pick = b.k.indexOf('framed') >= 0 ? 'framed' : b.k[0], back = document.activeElement, busy = false;
+    var sh = sheet('<button class="jx" data-close aria-label="Close">✕</button><div class="bp"><div class="bp-wall"><div class="bp-print" role="img" aria-label="' + esc(it.title) + ', as it will be printed"></div></div><div class="bp-side">' +
+      '<div class="k">Buy a print</div><h3>' + esc(it.title) + '</h3><p class="sub">' + (it.line ? esc(it.line) + '. ' : '') + '<span class="bp-no">Picture no. ' + b.c + '</span></p>' +
+      '<div class="bp-kinds" role="radiogroup" aria-label="Print and size">' + b.k.map(function(k){
+        return '<label class="bp-k"><input type="radio" name="bpk" value="' + k + '"' + (k === pick ? ' checked' : '') + '><span><b>' + KIND[k].name + '</b><small>' + sizeText(b, k) + ' · ' + KIND[k].note + '</small></span><em>' + rupees(BUY.kinds[k].p) + '</em></label>'; }).join('') + '</div>' +
+      (isCarousel(it) ? '<p class="bp-note">This post has ' + it.slides.length + ' pictures. We print the first one, as shown here.</p>' : '') +
+      '<button class="jb p bp-go" type="button"></button><p class="err" role="alert" hidden></p>' +
+      '<p class="bp-note">Free delivery in India, in 5–8 business days. We deliver these prints in India only. Prepaid: UPI, cards, netbanking. If it arrives damaged, send us a photo within 7 days and we replace it.' + (MEMBER ? '' : ' The light watermark on this preview is not printed.') + '</p></div></div>');
+    sh.el.classList.add('buy');
+    var box = sh.el.querySelector('.bp-print'), go = sh.el.querySelector('.bp-go'), err = sh.el.querySelector('.err');
+    function label(){ go.textContent = busy ? 'Opening secure checkout…' : 'Buy now · ' + rupees(BUY.kinds[pick].p); go.disabled = busy; }
+    function paint(){
+      var a = buyArt(it, b, pick), wide = a.ratio > 1, scale = KIND[pick].long / 18;
+      box.className = 'bp-print ' + pick; box.style.aspectRatio = a.ratio;
+      box.style.width = 'calc(var(--bpl) * ' + (scale * (wide ? 1 : a.ratio)).toFixed(4) + ')';
+      if (box.dataset.f !== BUY.kinds[pick].f) {
+        box.dataset.f = BUY.kinds[pick].f; box.innerHTML = a.html;
+        // Strip pieces can have different widths: size each by its own shape so the join is true.
+        if (b.n) box.querySelectorAll('img').forEach(function(im){ var f = function(){ if (im.naturalWidth) im.style.flexGrow = im.naturalWidth / im.naturalHeight; }; im.addEventListener('load', f); f(); });
+      }
+      label();
+    }
+    paint();
+    sh.el.querySelector('.bp-kinds').onchange = function(e){ pick = e.target.value; err.hidden = true; paint(); track('darshan_buy_pick', { item_id: it.id, kind: pick }); };
+    var key = function(e){ if (e.key === 'Escape') { e.stopPropagation(); sh.close(); } };
+    sh.el.addEventListener('keydown', function(e){
+      if (e.key !== 'Tab') return;
+      var f = [].filter.call(sh.el.querySelectorAll('button,input:checked'), function(x){ return !x.disabled; });
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+    document.addEventListener('keydown', key, true);
+    var close = sh.close; sh.close = function(){ document.removeEventListener('keydown', key, true); close(); if (back && back.focus) back.focus({ preventScroll: true }); };
+    sh.el.querySelector('.bd').onclick = sh.close; sh.el.querySelector('.jx').onclick = sh.close;
+    setTimeout(function(){ sh.el.querySelector('.jx').focus({ preventScroll: true }); }, 60);
+    // Back from checkout: the browser may show this page as it was, with the button still busy.
+    window.addEventListener('pageshow', function(e){ if (e.persisted) { busy = false; label(); } });
+    track('view_item', { currency: 'INR', value: BUY.kinds[pick].p, items: [{ item_id: b.c, item_name: it.title, price: BUY.kinds[pick].p, quantity: 1 }] });
+    go.onclick = function(){
+      if (busy) return; busy = true; err.hidden = true; label();
+      buyCheckout(it, b, pick).then(function(url){ setTimeout(function(){ location.assign(url); }, 300); }, function(x){
+        busy = false; label(); err.textContent = x && x.say || 'Checkout could not open. Please try again.'; err.hidden = false;
+        track('darshan_buy_error', { item_id: it.id, reason: String(x && x.message || x).slice(0, 80) });
+      });
+    };
+  }
+  function buyCheckout(it, b, kind){
+    var K = BUY.kinds[kind], u = auth.current(), ad = window.akAdParams ? window.akAdParams() : {};
+    var line = { merchandiseId: 'gid://shopify/ProductVariant/' + K.v, quantity: 1, attributes: [
+      { key: 'Artwork', value: it.title + (it.line ? ' — ' + it.line : '') }, { key: 'Picture no.', value: b.c },
+      { key: 'Shape', value: b.w ? 'Wide, ' + sizeText(b, kind) : 'Tall, ' + sizeText(b, kind) },
+      { key: '_work_id', value: String(it.id) }, { key: '_page', value: 'https://www.akara.studio/darshan' + (it.slug ? '/art/' + it.slug : '?a=' + it.id) } ] };
+    function ask(email){
+      var who = { countryCode: 'IN' }; if (email) who.email = email;
+      return fetch(SHOP_API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': SHOP_KEY }, body: JSON.stringify({
+        query: 'mutation($l:[CartLineInput!]!,$b:CartBuyerIdentityInput,$a:[AttributeInput!]) @inContext(country: IN) {cartCreate(input:{lines:$l,buyerIdentity:$b,attributes:$a}){cart{checkoutUrl lines(first:5){nodes{quantity attributes{key value} cost{amountPerQuantity{amount}} merchandise{... on ProductVariant{id}}}}} userErrors{message}}}',
+        variables: { l: [line], b: who, a: [{ key: '_from', value: 'darshan' }].concat(Object.keys(ad).filter(function(k){ return /^utm_/.test(k); }).map(function(k){ return { key: k, value: String(ad[k]) }; })) } }) })
+        .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if (j.errors) throw new Error(j.errors[0].message); return j.data.cartCreate; });
+    }
+    // A member's email fills in the checkout. If Shopify refuses it, ask again without it.
+    return ask(u && u.email).then(function(c){ return u && u.email && c.userErrors.length ? ask() : c; }).then(function(c){
+      if (c.userErrors.length || !c.cart) throw new Error((c.userErrors[0] || {}).message || 'no cart');
+      // Never send a buyer to a checkout that lost the print or the artwork's number.
+      var L = c.cart.lines.nodes[0], ok = L && L.merchandise.id === line.merchandiseId && L.attributes.some(function(a){ return a.key === 'Picture no.' && a.value === b.c; });
+      if (!ok) throw new Error('line missing');
+      var now = Number(L.cost.amountPerQuantity.amount);
+      if (now !== K.p) { K.p = now; throw Object.assign(new Error('price changed'), { say: 'The price is now ' + rupees(now) + '. Tap again to continue.' }); }
+      var url = new URL(c.cart.checkoutUrl); Object.keys(ad).forEach(function(k){ if (!url.searchParams.has(k)) url.searchParams.set(k, ad[k]); });
+      if (!/^https:\/\/[a-z0-9.-]+\/(cart|checkouts)\//.test(url.href)) throw new Error('bad checkout address');
+      track('begin_checkout', { currency: 'INR', value: K.p, items: [{ item_id: b.c, item_name: it.title, price: K.p, quantity: 1 }] });
+      return url.href;
+    });
   }
   // The band of other works: long arrows, a small picture, the name. Never on the picture.
   function worksBand(L, it){
@@ -901,6 +1019,7 @@
     }).catch(function(){});
   }
 
+  var BUY_READY = fetch(BASE === '/darshan-stg' ? '/akara/stg/darshan/buy.json' : '/akara/darshan/buy.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   function drawGallery(){ GALLERY_DRAWN = true; renderRail(); apply(); }
   Promise.all([load(), extraDeities()]).then(function(r){
     var items = r[0];
@@ -923,6 +1042,7 @@
     if (Q.get('q')) { qIn.value = Q.get('q'); qx.hidden = false; runSearch(Q.get('q')); }
     // Links shared before the pages existed (?a=id) open the work's page.
     var a = Q.get('a'); if (a && !WORK_SLUG) { var hit = ALL.filter(function(x){ return x.id === a; })[0]; if (hit) { if (hit.slug) openWork(hit, VIEW, 'link'); else openViewer(hit, VIEW); } }
+    BUY_READY.then(function(d){ if (d && d.kinds && d.works && d.listed) { BUY = d; paintBuy(); } document.body.dataset.buy = BUY ? '1' : '0'; });
     document.body.dataset.ready = '1';
   }).catch(function(){ $('#hdr').innerHTML = '<p class="empty">The gallery could not load. Please refresh.</p>'; document.body.dataset.ready = '1'; });
 })();

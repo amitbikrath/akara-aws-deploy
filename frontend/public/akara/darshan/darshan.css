@@ -487,3 +487,52 @@ main.back{animation:wkBack .9s var(--ease-calm) both}
   .ms-a{width:34px;height:34px;margin-top:-17px}
 }
 @media (prefers-reduced-motion:reduce){ .work.enter,main.back{animation:none} }
+
+/* ── Buy a print (2026-12-24) ───────────────────────────── */
+.card .buyc{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;min-width:54px;height:32px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:500 13px/1 var(--sans);animation:buyIn .9s var(--ease-calm) both;transition:transform .16s var(--ease-ui)}
+.card .buyc::after{content:"";position:absolute;inset:-8px}
+.card .buyc:active{transform:scale(.95)}
+@keyframes buyIn{from{opacity:0}to{opacity:1}}
+.buyslot:not(:empty){margin-top:24px}
+.buyb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;border-radius:999px;background:var(--gold);color:var(--bg);font:500 15px/1 var(--sans);text-shadow:none;transition:transform .16s var(--ease-ui)}
+[data-theme="ivory"] .buyb{background:#8A6820}[data-theme="sandal"] .buyb{background:#7D5615}
+.buyb small{font:400 14px/1 var(--sans)}
+.buyb:active{transform:scale(.98)}
+/* With a Buy button above it, Download steps back to an outline. */
+.vw .buyslot:not(:empty) + .dl,.wk-side .buyslot:not(:empty) + .dl{margin-top:10px;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+@media (hover:hover) and (pointer:fine){ .buyb:hover,.card .buyc:hover{filter:brightness(1.08)} }
+.join.buy .jcard{width:min(860px,100%);max-height:94dvh;padding:0;overflow-y:auto;overscroll-behavior:contain}
+.join.buy .jx{z-index:2;background:color-mix(in srgb,var(--card) 90%,transparent)}
+.bp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.bp-wall{--bpl:min(370px,56dvh);display:grid;place-items:center;min-height:480px;padding:28px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg-2) 84%,#fff 16%),var(--bg-2));overflow:hidden}
+.bp-print{position:relative;max-width:100%;overflow:hidden;background:var(--bg-2);box-shadow:0 22px 40px -20px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.18);transition:width .9s var(--ease-calm)}
+.bp-print.metalS,.bp-print.metalL{border-radius:3px}
+/* A 1 in black frame: it sits outside the print and covers a thin edge of it, as the real one does. */
+.bp-print.framed{box-shadow:0 0 0 calc(var(--bpl) * .045) #17130f,0 30px 44px -12px rgba(0,0,0,.55)}
+.bp-print.framed::after{content:"";position:absolute;inset:0;border:calc(var(--bpl) * .014) solid #17130f;box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
+.bp-all{position:absolute;display:flex}
+.bp-all img{flex:1 1 0;min-width:0;width:0;height:100%;max-width:none;object-fit:fill}
+.bp-side{padding:30px 28px calc(24px + env(safe-area-inset-bottom))}
+.join.buy h3{padding-right:0;font-size:clamp(26px,3vw,32px);overflow-wrap:anywhere}
+.join.buy .sub{margin-bottom:16px}
+.bp-kinds{display:grid;gap:8px}
+.bp-k{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .3s var(--ease-ui)}
+.bp-k input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
+.bp-k:has(input:checked){box-shadow:0 0 0 2px var(--gold)}
+.bp-k:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:4px}
+.bp-k span{flex:1;min-width:0}
+.bp-k b{display:block;font:500 15px/1.3 var(--sans)}
+.bp-k small{display:block;margin-top:2px;font:400 13px/1.35 var(--sans);color:var(--ink-2)}
+.bp-k em{font:400 21px/1 var(--display);white-space:nowrap}
+.join.buy .bp-go{margin-top:16px}
+.join.buy .err{margin-top:10px}
+.bp-no{white-space:nowrap}
+.bp-note{margin:12px 0 0;font:400 13px/1.5 var(--sans);color:var(--ink-2)}
+@media (max-width:860px){
+  .bp{grid-template-columns:1fr}
+  .bp-wall{--bpl:min(250px,34dvh);min-height:0;height:calc(min(250px,34dvh) + 44px);padding:22px}
+  .bp-side{padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+  .bp-k{min-height:54px;padding:8px 14px}
+  .join.buy .bp-go{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1;box-shadow:0 0 0 10px var(--bg)}
+}
+@media (max-width:420px){ .card .tag{font-size:10px;padding:4px 7px} }

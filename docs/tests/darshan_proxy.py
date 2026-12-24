@@ -6,10 +6,10 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         local = os.path.join(LOCAL, path.lstrip("/"))
-        if path.startswith("/akara/darshan/") and not path.endswith(".json") and os.path.isfile(local):
+        if path.startswith("/akara/darshan/") and (not path.endswith(".json") or path.endswith("/buy.json")) and os.path.isfile(local):
 
             data = open(local, "rb").read()
-            self.send_response(200); self.send_header("Content-Type", {".js":"text/javascript",".css":"text/css",".webp":"image/webp",".mp4":"video/mp4"}.get(os.path.splitext(path)[1],"application/octet-stream")); self.send_header("Cache-Control", "no-store")
+            self.send_response(200); self.send_header("Content-Type", {".json":"application/json",".js":"text/javascript",".css":"text/css",".webp":"image/webp",".mp4":"video/mp4"}.get(os.path.splitext(path)[1],"application/octet-stream")); self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
         try:
             req = urllib.request.Request(LIVE + self.path, headers={"User-Agent": "akara-preview"})
