@@ -275,6 +275,7 @@ async function run(opts = {}) {
     { loc: `${SITE}/artifacts`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${SITE}/journal`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${SITE}/journal/gajalakshmi-painting-meaning-and-where-to-hang`, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${SITE}/journal/ram-darbar-photo-meaning-and-where-to-hang`, changefreq: 'monthly', priority: '0.8' },
     { loc: `${SITE}/shop`, changefreq: 'daily', priority: '0.9' },
     ...feed.map((a) => ({ loc: `${SITE}/times/${a.slug}`, lastmod: a.datePublished, changefreq: 'monthly', priority: '0.7' })),
   ]);
