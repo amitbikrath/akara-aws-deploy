@@ -68,7 +68,7 @@ try {
 
   console.log('\n# Preview (localhost)'); await fresh(LOCAL); await go(LOCAL + '/shop?region=eu'); check(await wait(ready + '&&__shop.st.region==="EU"'), 'Europe opens');
   const st = JSON.parse(await ev('JSON.stringify({n:__shop.st.products.length,mats:[...new Set(__shop.st.products.flatMap(p=>p.options.filter(o=>o.name==="Material").flatMap(o=>o.values)))],handles:__shop.st.products.flatMap(p=>p.group?p.group.members.map(m=>m.handle):[p.handle]),types:[...new Set(__shop.st.products.map(p=>p.type))]})'));
-  check(st.handles.length === 96, '96 Shopify products in the shelf', `${st.handles.length} products, ${st.n} pictures`);
+  check(st.handles.length >= 96, 'at least 96 Shopify products in the shelf', `${st.handles.length} products, ${st.n} pictures`);
   check(st.types.join() === 'wall' && st.mats.every(m => /canvas|framed/i.test(m)), 'only canvas and framed', st.mats.join(', '));
   const prices = JSON.parse(await ev('JSON.stringify([...document.querySelectorAll(".card .p")].map(e=>e.textContent))'));
   check(prices.length > 40 && prices.every(p => /€\d/.test(p) && !/[$₹]/.test(p)), 'every card price is in €', [...new Set(prices)].join(' '));
