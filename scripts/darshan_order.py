@@ -55,7 +55,7 @@ SHAPE       %(shape)s, %(w)d x %(h)d px
 QIKINK      Create Order -> search "%(form)s" -> size %(size)s
 COST        Rs %(cost).2f + courier (about Rs 64 paper, up to Rs 127 metal). Buyer paid Rs %(price)d.
 THEN        address + phone from the Shopify order -> Save -> compare the picture -> Move to Live (charges the wallet)
-LAST        when Qikink gives the tracking number, put it in Shopify: see docs/DARSHAN_BUY.md, step 5"""
+LAST        when Qikink gives the tracking number, put it in Shopify Admin: see docs/DARSHAN_BUY.md, step 5"""
           % dict(p, shape="WIDE" if p["wide"] else "TALL", w=p["px"][0], h=p["px"][1]))
 
 

@@ -29,10 +29,16 @@ and ship `buy.json`; until then the panel sees the difference and shows the buye
 3. Qikink dashboard: Create Order, the product and size from step 1, upload the print file, buyer's address
    and phone. Paper, framed: check that the picture fills the box. Save. The order is On Hold.
 4. **Owner:** wallet has money -> Move to Live. This is the step that spends money.
-5. When Qikink shows the tracking number, put it in Shopify. The stock location is
-   "AKARA Darshan Prints", our own fulfilment service: accept its request, then create the fulfilment with
-   the tracking number (Shopify connector), or in Admin change the location to AKARA Office and press
-   "Mark as fulfilled". The buyer gets the shipping mail from Shopify then, not before.
+5. Tracking number into Shopify. **Not proven yet: no real order has run.** The stock location "AKARA Darshan
+   Prints" is our own fulfilment service. The Shopify connector CANNOT do this step: it has no
+   `assigned_fulfillment_orders` permission (checked 2026-12-24). Do it in Shopify Admin: open the order; if it says
+   "requested", choose "..." -> Request cancellation, then mark it as fulfilled with the tracking number.
+   If Admin refuses, send the buyer the tracking link by e-mail or WhatsApp, and write here what worked.
+
+**First order, look at once:** the order must read "Unfulfilled" or "Fulfilment requested", and the buyer must NOT
+have a "shipped" mail. That Shopify only requests, and does not mark it shipped, is assumed, from orders that went to
+the Qikink location. If it reads "Fulfilled", turn off automatic fulfilment (Settings -> General -> Order processing).
+Also watch the Qikink form with an uploaded paper or framed file: that has not run from this helper yet.
 
 Never move the hidden product to `Qikink_Fulfillment`: Qikink's app would pull it as well.
 
