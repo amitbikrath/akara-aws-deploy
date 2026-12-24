@@ -41,8 +41,7 @@ KINDS = [
 MIN_DPI = 100
 
 # Approved pictures held back after a look at the print file: {tile: "reason"}.
-# 2026-12-24: the new, bigger prints are ready (darshan_reframe.py). They wait for the owner's look at the new paint.
-HOLD = {n: "new paint, owner has not looked yet" for n in (85, 103, 343, 487, 707)}
+HOLD = {}
 
 # Works listed in the shop before the D-codes existed: tile -> SKU prefix of the listing.
 OLD = {240: "GJLK", 267: "JMBV", 291: "BHSN", 292: "BHSH", 506: "VSHW", 598: "ANTA", 599: "BHFL"}

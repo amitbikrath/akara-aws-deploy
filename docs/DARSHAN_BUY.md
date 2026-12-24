@@ -6,8 +6,8 @@ Live since 2026-12-24. A visitor picks a picture, pays in full, and we print and
 
 1. `buy.json` lists the works that can be bought. No entry = no Buy sign.
 2. **Work with its own shop page** (43): Buy opens that page. Those orders go to Qikink by themselves.
-3. **All other print-ready works** (374): Buy opens a panel with up to 4 prints, then the Shopify checkout.
-   They are all sold through ONE hidden Shopify product, so the shop is not filled with 374 products.
+3. **All other print-ready works** (379): Buy opens a panel with up to 4 prints, then the Shopify checkout.
+   They are all sold through ONE hidden Shopify product, so the shop is not filled with 379 products.
    The order line carries `Artwork`, `Picture no.` (D-code), `Shape`, and hidden `_work_id`, `_page`.
 
 | Print | SKU | Price | Qikink cost with GST, before courier |
@@ -48,15 +48,15 @@ Never move the hidden product to `Qikink_Fulfillment`: Qikink's app would pull i
 - It takes new owner approvals, new print files and new listings by itself.
 - To stop one work: add its number to `HOLD` in `scripts/darshan_buy.py`. To stop everything: in Shopify set the
   hidden product to Draft and ship a `buy.json` with empty `works`.
-- On 2026-12-24: 724 works, 417 with Buy. The other 307: 212 need a new crop in Midjourney, 48 dropped by the
-  owner, 28 too few pixels, 11 new, 5 on hold (85, 103, 343, 487, 707: see below), 3 without a print file.
+- On 2026-12-24: 724 works, 422 with Buy. The other 302: 212 need a new crop in Midjourney, 48 dropped by the
+  owner, 28 too few pixels, 11 new, 3 without a print file.
 - **Prints that are bigger than the gallery picture** (85, 103, 343, 487, 707): Midjourney painted more around the
   picture so that nothing is cut. `scripts/darshan_reframe.py D###` cuts `master.png` to the plates and writes the
   small watermarked previews in `public/akara/darshan/print/`. `buy.json` marks them `pv`, and the panel shows that preview.
-- To put these 5 live (after the owner looked at the new paint): record the owner's words with
-  `anatomy_sheet.py seen`, empty `HOLD`, run `darshan_buy.py`, ship the `.webp` files and `darshan.js` first,
-  then `buy.json` 5 minutes later (browsers keep the old `darshan.js` for 5 minutes, and it cannot draw a `pv` work).
-- 103 has the wrong name (Shiva-Parvati; it is Sita-Rama). Fix title, deities, couple, form and caption before it goes on sale.
+- When a `pv` work goes on sale for the first time: the owner looks at the new paint first (`anatomy_sheet.py seen`).
+  Ship its `.webp` files before `buy.json`.
+- 103 was named Shiva-Parvati by mistake; renamed Sita-Rama on 2026-12-24. Its web address keeps the old words on
+  purpose, so old links work. The meaning-search numbers for 103 were made from the old text and are not remade.
 
 ## Shopify ids
 
